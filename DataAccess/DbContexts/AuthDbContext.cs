@@ -1,0 +1,54 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataAccess.DbContexts
+{
+    public class AuthDbContext : IdentityDbContext
+    {
+        // props
+
+        // fields
+
+        // ctors
+        public AuthDbContext(DbContextOptions<AuthDbContext> options) : base(options)
+        {
+            
+        }
+
+        // methods
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            var readerRoleId = "d9428888-122b-11e1-b85c-61cd3cbb3210";
+            var writerRoleId = "5a1c3d12-4a76-4a43-9c93-7b2f19b91aaf";
+
+            var roles = new List<IdentityRole>
+            {
+                new()
+                {
+                    Id = readerRoleId,
+                    ConcurrencyStamp = readerRoleId,
+                    Name = "Reader",
+                    NormalizedName = "Reader".ToUpper()
+                },
+
+                new()
+                {
+                    Id = writerRoleId,
+                    ConcurrencyStamp = writerRoleId,
+                    Name = "Writer",
+                    NormalizedName = "Writer".ToUpper()
+                }
+            };
+
+            builder.Entity<IdentityRole>().HasData(roles);
+        }
+    }
+}

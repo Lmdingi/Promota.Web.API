@@ -1,5 +1,6 @@
 ﻿using DataAccess.DbContexts;
 using DataAccess.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,7 @@ namespace API.Controllers
         }
         // methods
         [HttpPost]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> CreateEvent([FromBody] EventInformationDto eventInformationDto)
         {
             try
@@ -39,6 +41,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Reader, Writer")]
         public async Task<IActionResult> GetAll()
         {
             try

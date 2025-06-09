@@ -1,5 +1,6 @@
 ﻿using DataAccess.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +17,7 @@ namespace DataAccess.DbContexts
         // fields
 
         // ctors
-        public PromotaDbContext(DbContextOptions dbContextOptions): base(dbContextOptions)
+        public PromotaDbContext(DbContextOptions<PromotaDbContext> options) : base(options)
         {
             
         }
