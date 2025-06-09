@@ -1,0 +1,26 @@
+﻿using DataAccess.Domain;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataAccess.DbContexts
+{
+    public class PromotaDbContext: DbContext
+    {
+        // props
+        public DbSet<EventInformation> EventInformation { get; set; }
+
+        // fields
+
+        // ctors
+        public PromotaDbContext(DbContextOptions dbContextOptions): base(dbContextOptions)
+        {
+            
+        }
+
+        // methods
+    }
+}
