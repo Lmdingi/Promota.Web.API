@@ -18,11 +18,13 @@ namespace API.Controllers
 
         // fields
         private readonly IEventService _eventService;
+        private readonly ILogger<EventsController> _logger;
 
         // ctors
-        public EventsController(IEventService eventService)
+        public EventsController(IEventService eventService, ILogger<EventsController> logger)
         {
             _eventService = eventService;
+            _logger = logger;
         }
         // methods
         [HttpPost]
@@ -46,13 +48,15 @@ namespace API.Controllers
         {
             try
             {
+                _logger.LogInformation("Get all events invoked");
                 var events = await _eventService.GetAllEvents();
                 return Ok(events);
             }
             catch (Exception ex)
             {
+                _logger.LogError($"Can not get all events, {ex.Message}");
                 return BadRequest(ex.Message);
-            }            
+            }
         }
     }
 }
