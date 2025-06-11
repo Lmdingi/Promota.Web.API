@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using DataAccess.Models.Entity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -12,7 +13,7 @@ namespace DataAccess.DbContexts
     public class AuthDbContext : IdentityDbContext
     {
         // props
-
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
         // fields
 
         // ctors
@@ -49,6 +50,11 @@ namespace DataAccess.DbContexts
             };
 
             builder.Entity<IdentityRole>().HasData(roles);
+            builder.Entity<RefreshToken>()
+                .HasOne(rt => rt.User)
+                .WithMany()
+                .HasForeignKey(rt => rt.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

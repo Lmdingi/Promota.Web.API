@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Services.Dtos;
 using Services.Interfaces;
+using Services.Models.Dtos;
 
 namespace API.Controllers
 {
@@ -48,14 +48,77 @@ namespace API.Controllers
         {
             try
             {
-                var identityResult = await _authService.LoginAsync(loginDto);
+                var loginResponseDto = await _authService.LoginAsync(loginDto);
 
-                if (identityResult != null)
+                if (!loginResponseDto.IsValidUser)
                 {
-                    return Ok(identityResult);
+                    return BadRequest("User is not found!");
                 }
 
-                return BadRequest(identityResult);
+                if (!loginResponseDto.IsValidPassword)
+                {
+                    return BadRequest("Wrong password!");
+                }
+
+                return Ok(loginResponseDto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost]
+        [Route("Refresh")]
+        public async Task<IActionResult> RefreshToken()
+        {
+            try
+            {
+                var refreshToken = Request.Cookies["refreshtoken"];
+                
+
+                if (string.IsNullOrWhiteSpace(refreshToken))
+                {
+                    return BadRequest();
+                }
+
+                var loginResponseDto = await _authService.RefreshTokenAsync(refreshToken);
+
+                if (!loginResponseDto.IsValidToken)
+                {
+                    return BadRequest("Token is not valid!");
+                }
+
+                return Ok(loginResponseDto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost]
+        [Route("Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            try
+            {
+                var refreshToken = Request.Cookies["refreshtoken"];
+
+
+                if (string.IsNullOrWhiteSpace(refreshToken))
+                {
+                    return BadRequest();
+                }
+
+                /*var loginResponseDto =*/ await _authService.LogoutAsync(refreshToken);
+
+                //if (!loginResponseDto.IsValidToken)
+                //{
+                //    return BadRequest("Token is not valid!");
+                //}
+
+                return Ok();
             }
             catch (Exception ex)
             {

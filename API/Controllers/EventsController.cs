@@ -1,10 +1,9 @@
 ﻿using DataAccess.DbContexts;
-using DataAccess.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Services.Dtos;
+using Services.Models.Dtos;
 using Services.Interfaces;
 using System.Threading.Tasks;
 
@@ -26,6 +25,7 @@ namespace API.Controllers
             _eventService = eventService;
             _logger = logger;
         }
+
         // methods
         [HttpPost]
         [Authorize(Roles = "Writer")]

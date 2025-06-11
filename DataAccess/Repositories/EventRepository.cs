@@ -1,6 +1,6 @@
 ﻿using DataAccess.DbContexts;
-using DataAccess.Domain;
 using DataAccess.Interfaces;
+using DataAccess.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,7 @@ namespace DataAccess.Repositories
             _promotaDbContext = promotaDbContext;
         }
 
-        public async Task<EventInformation> CreateEvent(EventInformation eventInformation)
+        public async Task<EventInformationDomain> CreateEvent(EventInformationDomain eventInformation)
         {
              _promotaDbContext.EventInformation.Update(eventInformation);
             _promotaDbContext.SaveChanges();
@@ -32,7 +32,7 @@ namespace DataAccess.Repositories
         }
 
         // methods
-        public async Task<List<EventInformation>> GetAllEvents()
+        public async Task<List<EventInformationDomain>> GetAllEvents()
         {
             var events = await _promotaDbContext.EventInformation.ToListAsync();
 

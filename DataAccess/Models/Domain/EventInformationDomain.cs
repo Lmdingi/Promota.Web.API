@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DataAccess.Domain
+namespace DataAccess.Models.Domain
 {
-    public class EventInformation
+    public class EventInformationDomain
     {
         public Guid Id { get; set; }
         public string Name { get; set; }

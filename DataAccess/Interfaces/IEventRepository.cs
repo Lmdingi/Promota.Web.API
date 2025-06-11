@@ -1,4 +1,4 @@
-﻿using DataAccess.Domain;
+﻿using DataAccess.Models.Domain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,7 @@ namespace DataAccess.Interfaces
 {
     public interface IEventRepository
     {
-        Task<List<EventInformation>> GetAllEvents();
-        Task<EventInformation> CreateEvent(EventInformation eventInformation);
+        Task<List<EventInformationDomain>> GetAllEvents();
+        Task<EventInformationDomain> CreateEvent(EventInformationDomain eventInformation);
     }
 }

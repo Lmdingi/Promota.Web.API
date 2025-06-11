@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using DataAccess.Models.Domain;
+using DataAccess.Models.Entity;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +11,11 @@ namespace DataAccess.Interfaces
 {
     public interface ITokenRepository
     {
-        string CreateJWTToken(IdentityUser user, List<string> roles);
+        TokenDomain CreateJWTToken(IdentityUser user, List<string> roles);
+        public bool InsertRefreshToken(RefreshToken refreshToken);
+        Task<bool> DisableUserTokenByEmail(string email);
+        Task<bool> DisableUserToken(string token);
+        Task<bool> IsRefreshTokenValid(string token);
+        Task<IdentityUser?> FindUserByToken(string token);
     }
 }

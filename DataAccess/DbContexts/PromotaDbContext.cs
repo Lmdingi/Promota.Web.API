@@ -1,4 +1,4 @@
-﻿using DataAccess.Domain;
+﻿using DataAccess.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System;
@@ -12,7 +12,7 @@ namespace DataAccess.DbContexts
     public class PromotaDbContext: DbContext
     {
         // props
-        public DbSet<EventInformation> EventInformation { get; set; }
+        public DbSet<EventInformationDomain> EventInformation { get; set; }
 
         // fields
 

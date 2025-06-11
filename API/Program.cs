@@ -15,6 +15,7 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+#region logger
 var logger = new LoggerConfiguration()
     .WriteTo.Console()
     .WriteTo.File("Logs/api.txt")
@@ -23,6 +24,7 @@ var logger = new LoggerConfiguration()
 
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog(logger);
+#endregion
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -57,6 +59,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+#region db_contexts
 builder.Services.AddDbContext<PromotaDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("PromotaDbConnectionStrings"));
@@ -66,17 +69,21 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("AuthDbConnectionStrings"));
 });
+#endregion
 
-// repos
+#region repos
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<ITokenRepository, TokenRepository>();
+#endregion
 
-// services
+#region services
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+#endregion
 
 builder.Services.AddAutoMapper(typeof(AutoMapperProfiles));
 
+#region identity
 builder.Services.AddIdentityCore<IdentityUser>()
     .AddRoles<IdentityRole>()
     .AddTokenProvider<DataProtectorTokenProvider<IdentityUser>>("Promota")
@@ -97,9 +104,12 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.SignIn.RequireConfirmedEmail = true;
 });
 
+builder.Services.AddAuthorization();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.RequireHttpsMetadata = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -108,9 +118,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+            //ClockSkew = TimeSpan.Zero
         };
     });
+#endregion
 
 var app = builder.Build();
 

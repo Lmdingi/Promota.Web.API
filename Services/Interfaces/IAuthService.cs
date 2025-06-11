@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Services.Dtos;
+using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +11,8 @@ namespace Services.Interfaces
     public interface IAuthService
     {
         Task<IdentityResult> CreateAsync(RegisterRequestDto registerDto);
-        Task<LoginResponseDto?> LoginAsync(LoginRequestDto loginDto);
+        Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
+        Task LogoutAsync(string refreshToken);
+        Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }
 }

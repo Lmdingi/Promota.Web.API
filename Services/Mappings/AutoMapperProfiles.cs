@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
-using DataAccess.Domain;
-using Services.Dtos;
+using DataAccess.Models.Domain;
+using Services.Models;
+using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,7 @@ namespace Services.Mappings
         // ctors
         public AutoMapperProfiles()
         {
-            CreateMap<EventInformationDto, EventInformation>().ReverseMap();
+            CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap();
         }
 
         // methods

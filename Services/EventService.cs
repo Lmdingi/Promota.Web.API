@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using DataAccess.DbContexts;
-using DataAccess.Domain;
 using DataAccess.Interfaces;
-using Services.Dtos;
+using DataAccess.Models.Domain;
 using Services.Interfaces;
+using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +32,7 @@ namespace Services
         {
             try
             {
-                var e = _mapper.Map<EventInformation>(eventInformation);
+                var e = _mapper.Map<EventInformationDomain>(eventInformation);
 
                 var ev = await _eventRepository.CreateEvent(e);
 
