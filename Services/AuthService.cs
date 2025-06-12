@@ -81,13 +81,11 @@ namespace Services
                         if(roles != null)
                         {
                             var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-                            tokenDomain.RefreshToken!.Email = user.Email!;
-
-                            //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
-                            //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);               
+                            tokenDomain.RefreshToken!.Email = user.Email!;           
 
                             loginResponseDto.AccessToken = tokenDomain.AccessToken;
                             loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
+                            loginResponseDto.User = _mapper.Map<User>(user);
                         }  
                     }
                 }

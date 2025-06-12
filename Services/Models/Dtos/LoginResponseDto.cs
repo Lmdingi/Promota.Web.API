@@ -13,5 +13,7 @@ namespace Services.Models.Dtos
         public bool IsValidUser { get; set; }
         public bool IsValidPassword { get; set; }
         public bool IsValidToken { get; set; }
+        public User? User { get; set; }
+
     }
 }

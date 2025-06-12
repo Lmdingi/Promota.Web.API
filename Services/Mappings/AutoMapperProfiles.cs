@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using DataAccess.Models.Domain;
+using Microsoft.AspNetCore.Identity;
 using Services.Models;
 using Services.Models.Dtos;
 using System;
@@ -20,6 +21,7 @@ namespace Services.Mappings
         public AutoMapperProfiles()
         {
             CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap();
+            CreateMap<IdentityUser, User>();
         }
 
         // methods
