@@ -11,11 +11,13 @@ namespace DataAccess.Interfaces
 {
     public interface ITokenRepository
     {
-        TokenDomain CreateJWTToken(IdentityUser user, List<string> roles);
-        public bool InsertRefreshToken(RefreshToken refreshToken);
+        Task<TokenDomain> CreateJWTToken(IdentityUser user, List<string> roles);
+        //public bool InsertRefreshToken(RefreshToken refreshToken);
         Task<bool> DisableUserTokenByEmail(string email);
         Task<bool> DisableUserToken(string token);
         Task<bool> IsRefreshTokenValid(string token);
         Task<IdentityUser?> FindUserByToken(string token);
+        Task<bool> RemoveTokenAsync(RefreshToken refreshToken);
+        Task<RefreshToken> GenerateRefreshToken(string userId);
     }
 }

@@ -80,11 +80,11 @@ namespace Services
 
                         if(roles != null)
                         {
-                            var tokenDomain = _tokenRepository.CreateJWTToken(user, roles.ToList());
+                            var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
                             tokenDomain.RefreshToken!.Email = user.Email!;
 
-                            await _tokenRepository.DisableUserTokenByEmail(user.Email!);
-                            _tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);               
+                            //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
+                            //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);               
 
                             loginResponseDto.AccessToken = tokenDomain.AccessToken;
                             loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
@@ -131,11 +131,11 @@ namespace Services
                         {
                             var roles = await _userManager.GetRolesAsync(user);
 
-                            var tokenDomain = _tokenRepository.CreateJWTToken(user, roles.ToList());
+                            var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
                             tokenDomain.RefreshToken!.Email = user.Email!;
 
-                            await _tokenRepository.DisableUserTokenByEmail(user.Email!);
-                            _tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);
+                            //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
+                            //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);
 
                             loginResponseDto.AccessToken = tokenDomain.AccessToken;
                             loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
