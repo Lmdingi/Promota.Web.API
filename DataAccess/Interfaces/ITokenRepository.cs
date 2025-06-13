@@ -18,6 +18,6 @@ namespace DataAccess.Interfaces
         Task<bool> IsRefreshTokenValid(string token);
         Task<IdentityUser?> FindUserByToken(string token);
         Task<bool> RemoveTokenAsync(RefreshToken refreshToken);
-        Task<RefreshToken> GenerateRefreshToken(string userId);
+        Task<RefreshToken> GenerateRefreshToken(IdentityUser user);
     }
 }

@@ -36,9 +36,11 @@ namespace DataAccess.Repositories
         // methods
         public async Task<TokenDomain> CreateJWTToken(IdentityUser user, List<string> roles)
         {
-            var claims = new List<Claim>();
-
-            claims.Add(new Claim(ClaimTypes.Email, user.Email!));
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Email, user.Email!),
+                new Claim(ClaimTypes.Name, user.UserName!)
+            };
 
             foreach (var role in roles)
             {
@@ -53,13 +55,13 @@ namespace DataAccess.Repositories
             return new TokenDomain
             {
                 AccessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                RefreshToken = await GenerateRefreshToken(user.Id)
+                RefreshToken = await GenerateRefreshToken(user)
             };
         }
 
-        public async Task<RefreshToken> GenerateRefreshToken(string userId)
+        public async Task<RefreshToken> GenerateRefreshToken(IdentityUser user)
         {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == userId);
+            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == user.Id);
 
             if(refreshToken == null ||  refreshToken.Expires < DateTime.Now)
             {
@@ -71,7 +73,8 @@ namespace DataAccess.Repositories
                 var newRefreshToken = new RefreshToken
                 {
                     Id = Guid.NewGuid(),
-                    UserId = userId,
+                    UserId = user.Id,
+                    Email = user.Email,
                     Token = Guid.NewGuid().ToString(),
                     Expires = DateTime.Now.AddMonths(1),
                     CreatedDate = DateTime.Now,

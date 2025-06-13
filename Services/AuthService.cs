@@ -81,8 +81,7 @@ namespace Services
                         if(roles != null)
                         {
                             var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-                            tokenDomain.RefreshToken!.Email = user.Email!;           
-
+         
                             loginResponseDto.AccessToken = tokenDomain.AccessToken;
                             loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
                             loginResponseDto.User = _mapper.Map<User>(user);

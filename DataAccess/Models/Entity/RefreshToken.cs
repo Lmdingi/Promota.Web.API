@@ -14,7 +14,7 @@ namespace DataAccess.Models.Entity
         public DateTime CreatedDate { get; set; }
         public DateTime Expires { get; set; }
         public bool Enabled { get; set; }
-        public string Email { get; set; } = string.Empty;
+        public string? Email { get; set; }
 
         public string? UserId { get; set; } // FK to AspNetUsers.Id
         public IdentityUser? User { get; set; }  // Navigation property
