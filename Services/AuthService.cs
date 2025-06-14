@@ -6,6 +6,7 @@ using Services.Models;
 using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Linq;
 using System.Text;
@@ -35,6 +36,9 @@ namespace Services
         {
             try
             {
+                registerDto.Email = registerDto.Email.Trim();
+                registerDto.Password = registerDto.Password.Trim();
+
                 var identityUser = new IdentityUser
                 {
                     UserName = registerDto.UserName,
@@ -61,39 +65,32 @@ namespace Services
         }
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
-        {
-            try
+        { 
+            var loginResponseDto = new LoginResponseDto();
+
+            var user = await _userManager.FindByEmailAsync(loginDto.Email);
+            if (user == null)
             {
-                var loginResponseDto = new LoginResponseDto();
-
-                var user = await _userManager.FindByEmailAsync(loginDto.Email);
-
-                if (user != null)
-                {
-                    loginResponseDto.IsValidUser = true;
-                    var checkPasswordResult = await _userManager.CheckPasswordAsync(user, loginDto.Password);
-
-                    if (checkPasswordResult)
-                    {
-                        loginResponseDto.IsValidPassword = true;
-                        var roles = await _userManager.GetRolesAsync(user);
-
-                        if(roles != null)
-                        {
-                            var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-         
-                            loginResponseDto.AccessToken = tokenDomain.AccessToken;
-                            loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
-                            loginResponseDto.User = _mapper.Map<User>(user);
-                        }  
-                    }
-                }
-                return loginResponseDto;
+                throw new KeyNotFoundException("User with the specified email was not found.");
             }
-            catch (Exception ex)
+            
+            var isValidPassword = await _userManager.CheckPasswordAsync(user, loginDto.Password);
+            if (!isValidPassword)
             {
-                throw new Exception(ex.Message);
-            }            
+                throw new UnauthorizedAccessException("Invalid password.");
+            }          
+            
+            var roles = await _userManager.GetRolesAsync(user);
+            
+            if(roles != null)
+            {
+                var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
+                loginResponseDto.AccessToken = tokenDomain.AccessToken;
+                loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
+                loginResponseDto.User = _mapper.Map<User>(user);
+            }
+            
+            return loginResponseDto;   
         }
 
         public async Task LogoutAsync(string refreshToken)

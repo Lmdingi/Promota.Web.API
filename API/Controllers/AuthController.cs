@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Services.Models.Dtos;
+using System.ComponentModel.DataAnnotations;
 
 namespace API.Controllers
 {
@@ -50,21 +51,22 @@ namespace API.Controllers
             {
                 var loginResponseDto = await _authService.LoginAsync(loginDto);
 
-                if (!loginResponseDto.IsValidUser)
-                {
-                    return BadRequest("User is not found!");
-                }
-
-                if (!loginResponseDto.IsValidPassword)
-                {
-                    return BadRequest("Wrong password!");
-                }
-
                 return Ok(loginResponseDto);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
             }
             catch (Exception ex)
             {
-                return BadRequest(ex);
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
             }
         }
 
