@@ -32,37 +32,37 @@ namespace Services
         }
 
         // methods
-        public async Task<IdentityResult> CreateAsync(RegisterRequestDto registerDto)
-        {
-            try
-            {
-                registerDto.Email = registerDto.Email.Trim();
-                registerDto.Password = registerDto.Password.Trim();
+        //public async Task<IdentityResult> CreateAsync(RegisterRequestDto registerDto)
+        //{
+        //    try
+        //    {
+        //        registerDto.Email = registerDto.Email.Trim();
+        //        registerDto.Password = registerDto.Password.Trim();
 
-                var identityUser = new IdentityUser
-                {
-                    UserName = registerDto.UserName,
-                    Email = registerDto.Email,
-                };
+        //        var identityUser = new IdentityUser
+        //        {
+        //            UserName = registerDto.UserName,
+        //            Email = registerDto.Email,
+        //        };
 
-                var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
+        //        var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
 
-                if (identityResult.Succeeded)
-                {
-                    // add roles
-                    if (registerDto.Roles != null && registerDto.Roles.Any())
-                    {
-                        identityResult = await _userManager.AddToRolesAsync(identityUser, registerDto.Roles);
-                    }
-                }
+        //        if (identityResult.Succeeded)
+        //        {
+        //            // add roles
+        //            if (registerDto.Roles != null && registerDto.Roles.Any())
+        //            {
+        //                identityResult = await _userManager.AddToRolesAsync(identityUser, registerDto.Roles);
+        //            }
+        //        }
 
-                return identityResult;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message);
-            }
-        }
+        //        return identityResult;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new Exception(ex.Message);
+        //    }
+        //}
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
         { 
@@ -81,68 +81,65 @@ namespace Services
             }          
             
             var roles = await _userManager.GetRolesAsync(user);
-            
-            if(roles != null)
-            {
-                var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-                loginResponseDto.AccessToken = tokenDomain.AccessToken;
-                loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
-                loginResponseDto.User = _mapper.Map<User>(user);
-            }
-            
+
+            loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(user, roles.ToList());
+
+            var refreshToken = await _tokenRepository.GenerateRefreshToken(user);
+            loginResponseDto.RefreshToken = _mapper.Map<RefreshToken>(refreshToken);
+                        
             return loginResponseDto;   
         }
 
-        public async Task LogoutAsync(string refreshToken)
-        {
-            try
-            {
-               await _tokenRepository.DisableUserToken(refreshToken);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message);
-            }
-        }
+        //public async Task LogoutAsync(string refreshToken)
+        //{
+        //    try
+        //    {
+        //       await _tokenRepository.DisableUserToken(refreshToken);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new Exception(ex.Message);
+        //    }
+        //}
 
-        public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)
-        {
-            try
-            {
-                var loginResponseDto = new LoginResponseDto();               
+        //public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)
+        //{
+        //    try
+        //    {
+        //        var loginResponseDto = new LoginResponseDto();               
 
-                if (refreshToken != null)
-                {
-                    var isValid = await _tokenRepository.IsRefreshTokenValid(refreshToken);
+        //        if (refreshToken != null)
+        //        {
+        //            var isValid = await _tokenRepository.IsRefreshTokenValid(refreshToken);
 
-                    if (isValid)
-                    {
-                        loginResponseDto.IsValidToken = true;
+        //            if (isValid)
+        //            {
+        //                loginResponseDto.IsValidToken = true;
 
-                        var user = await _tokenRepository.FindUserByToken(refreshToken);
+        //                var user = await _tokenRepository.FindUserByToken(refreshToken);
 
-                        if (user != null)
-                        {
-                            var roles = await _userManager.GetRolesAsync(user);
+        //                if (user != null)
+        //                {
+        //                    var roles = await _userManager.GetRolesAsync(user);
 
-                            var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-                            tokenDomain.RefreshToken!.Email = user.Email!;
+        //                    var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
+        //                    tokenDomain.RefreshToken!.Email = user.Email!;
 
-                            //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
-                            //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);
+        //                    //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
+        //                    //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);
 
-                            loginResponseDto.AccessToken = tokenDomain.AccessToken;
-                            loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
-                        }                            
-                    }
-                }
+        //                    loginResponseDto.AccessToken = tokenDomain.AccessToken;
+        //                    loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
+        //                }                            
+        //            }
+        //        }
 
-                return loginResponseDto;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message);
-            }
-        }
+        //        return loginResponseDto;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new Exception(ex.Message);
+        //    }
+        //}
     }
 }

@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace DataAccess.Migrations.AuthDb
+namespace DataAccess.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20250611140238_Add RefreshToken Table")]
-    partial class AddRefreshTokenTable
+    [Migration("20250615160309_auth_init")]
+    partial class auth_init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,26 +27,17 @@ namespace DataAccess.Migrations.AuthDb
 
             modelBuilder.Entity("DataAccess.Models.Entity.RefreshToken", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<DateTime>("CreatedDate")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<bool>("Enabled")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("bit");
-
-                    b.Property<DateTime>("Expires")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -86,6 +77,13 @@ namespace DataAccess.Migrations.AuthDb
                     b.ToTable("AspNetRoles", (string)null);
 
                     b.HasData(
+                        new
+                        {
+                            Id = "d3f29c08-4c65-4e6e-9a13-3b3b4f6f6b5a",
+                            ConcurrencyStamp = "d3f29c08-4c65-4e6e-9a13-3b3b4f6f6b5a",
+                            Name = "Guest",
+                            NormalizedName = "GUEST"
+                        },
                         new
                         {
                             Id = "d9428888-122b-11e1-b85c-61cd3cbb3210",

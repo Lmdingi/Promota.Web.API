@@ -34,7 +34,7 @@ namespace DataAccess.Repositories
         }
 
         // methods
-        public async Task<TokenDomain> CreateJWTToken(IdentityUser user, List<string> roles)
+        public string GenerateJWTToken(IdentityUser user, List<string> roles)
         {
             var claims = new List<Claim>
             {
@@ -52,43 +52,23 @@ namespace DataAccess.Repositories
 
             var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Audience"], claims, expires: DateTime.Now.AddMinutes(15), signingCredentials: credentials);
 
-            return new TokenDomain
-            {
-                AccessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                RefreshToken = await GenerateRefreshToken(user)
-            };
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
         public async Task<RefreshToken> GenerateRefreshToken(IdentityUser user)
-        {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == user.Id);
-
-            if(refreshToken == null ||  refreshToken.Expires < DateTime.Now)
+        {     
+            var refreshToken = new RefreshToken
             {
-                if(refreshToken != null)
-                {
-                    await RemoveTokenAsync(refreshToken);
-                }
-
-                var newRefreshToken = new RefreshToken
-                {
-                    Id = Guid.NewGuid(),
-                    UserId = user.Id,
-                    Email = user.Email,
-                    Token = Guid.NewGuid().ToString(),
-                    Expires = DateTime.Now.AddMonths(1),
-                    CreatedDate = DateTime.Now,
-                    Enabled = true,
-                };
-
-                _authDbContext.RefreshTokens.Add(newRefreshToken);
-                await _authDbContext.SaveChangesAsync();
-                return newRefreshToken;
-            }
-
-            refreshToken.Enabled = true;
-            _authDbContext.RefreshTokens.Update(refreshToken);
+                Id = Guid.NewGuid().ToString(),
+                UserId = user.Id,               
+                CreatedAt = DateTime.Now,
+                ExpiresAt = DateTime.Now.AddMonths(1),
+                IsActive = true,
+            };
+            
+            _authDbContext.RefreshTokens.Add(refreshToken);
             await _authDbContext.SaveChangesAsync();
+
             return refreshToken;
         }
 
@@ -100,68 +80,68 @@ namespace DataAccess.Repositories
         //    return result > 0;
         //}
 
-        public async Task<bool> DisableUserTokenByEmail(string email)
-        {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Email == email);
+        //public async Task<bool> DisableUserTokenByEmail(string email)
+        //{
+        //    var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Email == email);
 
-            if (refreshToken == null)
-            {
-                return false;
-            }
+        //    if (refreshToken == null)
+        //    {
+        //        return false;
+        //    }
 
-            refreshToken.Enabled = false;
-            await _authDbContext.SaveChangesAsync();
+        //    refreshToken.Enabled = false;
+        //    await _authDbContext.SaveChangesAsync();
 
-            return true;
-        }
+        //    return true;
+        //}
 
-        public async Task<bool> DisableUserToken(string token)
-        {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
+        //public async Task<bool> DisableUserToken(string token)
+        //{
+        //    var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
 
-            if (refreshToken == null)
-            {
-                return false;
-            }
+        //    if (refreshToken == null)
+        //    {
+        //        return false;
+        //    }
 
-            refreshToken.Enabled = false;
-            await _authDbContext.SaveChangesAsync();
+        //    refreshToken.Enabled = false;
+        //    await _authDbContext.SaveChangesAsync();
 
-            return true;
-        }
+        //    return true;
+        //}
 
-        public async Task<bool> IsRefreshTokenValid(string token)
-        {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token && r.Expires > DateTime.Now);
+        //public async Task<bool> IsRefreshTokenValid(string token)
+        //{
+        //    var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token && r.Expires > DateTime.Now);
 
-            if (refreshToken == null)
-            {
-                return false;
-            }
+        //    if (refreshToken == null)
+        //    {
+        //        return false;
+        //    }
 
-            return true;
-        }
+        //    return true;
+        //}
 
-        public async Task<IdentityUser?> FindUserByToken(string token)
-        {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
+        //public async Task<IdentityUser?> FindUserByToken(string token)
+        //{
+        //    var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
 
-            if (refreshToken == null)
-            {
-                return null;
-            }
+        //    if (refreshToken == null)
+        //    {
+        //        return null;
+        //    }
 
-            var identityUser = await _userManager.FindByEmailAsync(refreshToken.Email);
+        //    var identityUser = await _userManager.FindByEmailAsync(refreshToken.Email);
 
-            return identityUser;
-        }
+        //    return identityUser;
+        //}
 
-        public async Task<bool> RemoveTokenAsync(RefreshToken refreshToken)
-        {
-            _authDbContext.RefreshTokens.Remove(refreshToken);
-            var resulst = await _authDbContext.SaveChangesAsync();      
+        //public async Task<bool> RemoveTokenAsync(RefreshToken refreshToken)
+        //{
+        //    _authDbContext.RefreshTokens.Remove(refreshToken);
+        //    var resulst = await _authDbContext.SaveChangesAsync();      
 
-            return resulst > 0;
-        }
+        //    return resulst > 0;
+        //}
     }
 }

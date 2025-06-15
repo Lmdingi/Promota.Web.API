@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RefreshTokenData = DataAccess.Models.Entity.RefreshToken;
 
 namespace Services.Mappings
 {
@@ -20,8 +21,8 @@ namespace Services.Mappings
         // ctors
         public AutoMapperProfiles()
         {
-            CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap();
-            CreateMap<IdentityUser, User>();
+            CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap(); // rm
+            CreateMap<RefreshToken, RefreshTokenData>().ReverseMap();
         }
 
         // methods

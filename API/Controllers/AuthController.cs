@@ -14,34 +14,36 @@ namespace API.Controllers
 
         // fields
         private readonly IAuthService _authService;
+        private readonly ILogger<AuthController> _logger;
 
         // ctors
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, ILogger<AuthController> logger)
         {
             _authService = authService;
+            _logger = logger;
         }
 
         // methods
-        [HttpPost]
-        [Route("Register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerDto)
-        {
-            try
-            {
-                var identityResult = await _authService.CreateAsync(registerDto);
+        //[HttpPost]
+        //[Route("Register")]
+        //public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerDto)
+        //{
+        //    try
+        //    {
+        //        var identityResult = await _authService.CreateAsync(registerDto);
 
-                if (identityResult.Succeeded)
-                {
-                    return Ok(identityResult);
-                }
+        //        if (identityResult.Succeeded)
+        //        {
+        //            return Ok(identityResult);
+        //        }
 
-                return BadRequest(identityResult);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex);
-            }
-        }
+        //        return BadRequest(identityResult);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex);
+        //    }
+        //}
 
         [HttpPost]
         [Route("Login")]
@@ -55,14 +57,17 @@ namespace API.Controllers
             }
             catch (KeyNotFoundException ex)
             {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
             }
             catch (UnauthorizedAccessException ex)
             {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
             }
             catch (Exception ex)
             {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
@@ -70,62 +75,62 @@ namespace API.Controllers
             }
         }
 
-        [HttpPost]
-        [Route("Refresh")]
-        public async Task<IActionResult> RefreshToken()
-        {
-            try
-            {
-                var refreshToken = Request.Cookies["refreshtoken"];
+        //[HttpPost]
+        //[Route("Refresh")]
+        //public async Task<IActionResult> RefreshToken()
+        //{
+        //    try
+        //    {
+        //        var refreshToken = Request.Cookies["refreshtoken"];
                 
 
-                if (string.IsNullOrWhiteSpace(refreshToken))
-                {
-                    return BadRequest();
-                }
+        //        if (string.IsNullOrWhiteSpace(refreshToken))
+        //        {
+        //            return BadRequest();
+        //        }
 
-                var loginResponseDto = await _authService.RefreshTokenAsync(refreshToken);
+        //        var loginResponseDto = await _authService.RefreshTokenAsync(refreshToken);
 
-                if (!loginResponseDto.IsValidToken)
-                {
-                    return BadRequest("Token is not valid!");
-                }
+        //        if (!loginResponseDto.IsValidToken)
+        //        {
+        //            return BadRequest("Token is not valid!");
+        //        }
 
-                return Ok(loginResponseDto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex);
-            }
-        }
+        //        return Ok(loginResponseDto);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex);
+        //    }
+        //}
 
-        [HttpPost]
-        [Route("Logout")]
-        public async Task<IActionResult> Logout()
-        {
-            try
-            {
-                var refreshToken = Request.Cookies["refreshtoken"];
+        //[HttpPost]
+        //[Route("Logout")]
+        //public async Task<IActionResult> Logout()
+        //{
+        //    try
+        //    {
+        //        var refreshToken = Request.Cookies["refreshtoken"];
 
 
-                if (string.IsNullOrWhiteSpace(refreshToken))
-                {
-                    return BadRequest();
-                }
+        //        if (string.IsNullOrWhiteSpace(refreshToken))
+        //        {
+        //            return BadRequest();
+        //        }
 
-                /*var loginResponseDto =*/ await _authService.LogoutAsync(refreshToken);
+        //        /*var loginResponseDto =*/ await _authService.LogoutAsync(refreshToken);
 
-                //if (!loginResponseDto.IsValidToken)
-                //{
-                //    return BadRequest("Token is not valid!");
-                //}
+        //        //if (!loginResponseDto.IsValidToken)
+        //        //{
+        //        //    return BadRequest("Token is not valid!");
+        //        //}
 
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex);
-            }
-        }
+        //        return Ok();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex);
+        //    }
+        //}
     }
 }

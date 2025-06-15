@@ -9,14 +9,11 @@ namespace DataAccess.Models.Entity
 {
     public class RefreshToken
     {
-        public Guid Id { get; set; } //
-        public required string Token { get; set; }
-        public DateTime CreatedDate { get; set; }
-        public DateTime Expires { get; set; }
-        public bool Enabled { get; set; }
-        public string? Email { get; set; }
-
-        public string? UserId { get; set; } // FK to AspNetUsers.Id
+        public string Id { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public bool IsActive { get; set; }
+        public string UserId { get; set; } // FK to AspNetUsers.Id
         public IdentityUser? User { get; set; }  // Navigation property
     }
 }
