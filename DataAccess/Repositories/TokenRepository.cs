@@ -55,12 +55,14 @@ namespace DataAccess.Repositories
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public async Task<RefreshToken> GenerateRefreshToken(IdentityUser user)
-        {     
+        public async Task<RefreshToken> GenerateRefreshToken(string userId)
+        {
+            await RemoveRefreshTokenByUserIdAsync(userId);
+
             var refreshToken = new RefreshToken
             {
                 Id = Guid.NewGuid().ToString(),
-                UserId = user.Id,               
+                UserId = userId,               
                 CreatedAt = DateTime.Now,
                 ExpiresAt = DateTime.Now.AddMonths(1),
                 IsActive = true,
@@ -70,6 +72,17 @@ namespace DataAccess.Repositories
             await _authDbContext.SaveChangesAsync();
 
             return refreshToken;
+        }
+
+        public async Task RemoveRefreshTokenByUserIdAsync(string userId)
+        {
+            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == userId);
+
+            if (refreshToken != null)
+            {
+                _authDbContext.RefreshTokens.Remove(refreshToken);
+                await _authDbContext.SaveChangesAsync();
+            }
         }
 
         //public bool InsertRefreshToken(RefreshToken refreshToken)

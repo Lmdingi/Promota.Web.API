@@ -75,7 +75,7 @@ namespace Services
 
             loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(user, roles.ToList());
 
-            var refreshToken = await _tokenRepository.GenerateRefreshToken(user);
+            var refreshToken = await _tokenRepository.GenerateRefreshToken(user.Id);
             loginResponseDto.RefreshToken = _mapper.Map<RefreshToken>(refreshToken);
                         
             return loginResponseDto;   
