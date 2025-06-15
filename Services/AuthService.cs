@@ -24,7 +24,11 @@ namespace Services
         private readonly IMapper _mapper;
 
         // ctors
-        public AuthService(UserManager<IdentityUser> userManager, ITokenRepository tokenRepository, IMapper mapper)
+        public AuthService(
+            UserManager<IdentityUser> userManager, 
+            ITokenRepository tokenRepository, 
+            IMapper mapper
+            )
         {
             _userManager = userManager;
             _tokenRepository = tokenRepository;
@@ -32,37 +36,24 @@ namespace Services
         }
 
         // methods
-        //public async Task<IdentityResult> CreateAsync(RegisterRequestDto registerDto)
-        //{
-        //    try
-        //    {
-        //        registerDto.Email = registerDto.Email.Trim();
-        //        registerDto.Password = registerDto.Password.Trim();
+        public async Task<IdentityResult> RegisterAsync(RegisterRequestDto registerDto)
+        { 
+            var identityUser = new IdentityUser
+            {
+                UserName = registerDto.UserName,
+                Email = registerDto.Email,
+            };
+            
+            var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
+            identityResult = await _userManager.AddToRoleAsync(identityUser, "Guest");
 
-        //        var identityUser = new IdentityUser
-        //        {
-        //            UserName = registerDto.UserName,
-        //            Email = registerDto.Email,
-        //        };
+            if (!identityResult.Succeeded)
+            {
+                throw new InvalidOperationException("Unable to create account. Please try again or contact support.");
+            }
 
-        //        var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
-
-        //        if (identityResult.Succeeded)
-        //        {
-        //            // add roles
-        //            if (registerDto.Roles != null && registerDto.Roles.Any())
-        //            {
-        //                identityResult = await _userManager.AddToRolesAsync(identityUser, registerDto.Roles);
-        //            }
-        //        }
-
-        //        return identityResult;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new Exception(ex.Message);
-        //    }
-        //}
+            return identityResult;
+        }
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
         { 

@@ -24,26 +24,29 @@ namespace API.Controllers
         }
 
         // methods
-        //[HttpPost]
-        //[Route("Register")]
-        //public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerDto)
-        //{
-        //    try
-        //    {
-        //        var identityResult = await _authService.CreateAsync(registerDto);
-
-        //        if (identityResult.Succeeded)
-        //        {
-        //            return Ok(identityResult);
-        //        }
-
-        //        return BadRequest(identityResult);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex);
-        //    }
-        //}
+        [HttpPost]
+        [Route("Register")]
+        public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerDto)
+        {
+            try
+            {
+                var identityResult = await _authService.RegisterAsync(registerDto); 
+                return Ok(identityResult);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError($"Register failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Register failed: {ex.Message}", ex);
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
+            }
+        }
 
         [HttpPost]
         [Route("Login")]

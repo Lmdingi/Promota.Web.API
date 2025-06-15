@@ -11,14 +11,16 @@ namespace Services.Models.Dtos
     {
         [Required]
         [EmailAddress]
+        [RegularExpression(@"^\S(.*\S)?$", ErrorMessage = "Email must not have leading or trailing spaces.")]
         public string Email { get; set; } = string.Empty;
+
         [Required]
         [DataType(DataType.Password)]
+        [RegularExpression(@"^\S(.*\S)?$", ErrorMessage = "Password must not have leading or trailing spaces.")]
         public string Password { get; set; } = string.Empty;
+
         [Required]
         [RegularExpression(@"^\S+$", ErrorMessage = "Username cannot contain spaces.")]
         public string UserName { get; set; } = string.Empty;
-
-        public string[]? Roles { get; set; }
     }
 }
