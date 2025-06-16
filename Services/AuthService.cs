@@ -81,17 +81,16 @@ namespace Services
             return loginResponseDto;   
         }
 
-        //public async Task LogoutAsync(string refreshToken)
-        //{
-        //    try
-        //    {
-        //       await _tokenRepository.DisableUserToken(refreshToken);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new Exception(ex.Message);
-        //    }
-        //}
+        public async Task LogoutAsync(string? encryptedRefreshToken)
+        {
+            if(encryptedRefreshToken == null)
+            {
+                throw new ArgumentException("Logout failed due to an unexpected error.");
+            }
+
+            var refreshToken = AesEncryptionHelper.Decrypt<RefreshToken>(encryptedRefreshToken);
+            await _tokenRepository.RemoveRefreshTokenByUserIdAsync(refreshToken.UserId);
+        }
 
         //public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)
         //{

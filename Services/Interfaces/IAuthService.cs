@@ -12,7 +12,7 @@ namespace Services.Interfaces
     {
         Task<IdentityResult> RegisterAsync(RegisterRequestDto registerDto);
         Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
-        //Task LogoutAsync(string refreshToken);
+        Task LogoutAsync(string? encryptedRefreshToken);
         //Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }
 }

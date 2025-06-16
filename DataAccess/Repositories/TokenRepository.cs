@@ -78,11 +78,13 @@ namespace DataAccess.Repositories
         {
             var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == userId);
 
-            if (refreshToken != null)
-            {
-                _authDbContext.RefreshTokens.Remove(refreshToken);
-                await _authDbContext.SaveChangesAsync();
+            if (refreshToken == null)
+            { 
+                throw new Exception("No Refresh Token with the provided user Id.");                
             }
+
+            _authDbContext.RefreshTokens.Remove(refreshToken);
+            await _authDbContext.SaveChangesAsync();
         }
 
         //public bool InsertRefreshToken(RefreshToken refreshToken)
