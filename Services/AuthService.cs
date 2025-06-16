@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Services.Interfaces;
 using Services.Models;
 using Services.Models.Dtos;
+using Services.Utils;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -74,9 +75,8 @@ namespace Services
             var roles = await _userManager.GetRolesAsync(user);
 
             loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(user, roles.ToList());
-
             var refreshToken = await _tokenRepository.GenerateRefreshToken(user.Id);
-            loginResponseDto.RefreshToken = _mapper.Map<RefreshToken>(refreshToken);
+            loginResponseDto.RefreshToken = AesEncryptionHelper.Encrypt(refreshToken);
                         
             return loginResponseDto;   
         }

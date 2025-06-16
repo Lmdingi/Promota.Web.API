@@ -9,6 +9,6 @@ namespace Services.Models.Dtos
     public class LoginResponseDto
     {
         public string AccessToken { get; set; } = string.Empty;
-        public RefreshToken? RefreshToken { get; set; }
+        public string RefreshToken { get; set; } = string.Empty;
     }
 }

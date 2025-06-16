@@ -22,7 +22,6 @@ namespace Services.Mappings
         public AutoMapperProfiles()
         {
             CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap(); // rm
-            CreateMap<RefreshToken, RefreshTokenData>().ReverseMap();
         }
 
         // methods

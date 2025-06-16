@@ -79,13 +79,47 @@ namespace API.Controllers
         }
 
         //[HttpPost]
+        //[Route("Logout")]
+        //public async Task<IActionResult> Logout()
+        //{
+        //    try
+        //    {
+        //        var refreshToken = Request.Cookies["refreshtoken"];
+
+
+        //        if (string.IsNullOrWhiteSpace(refreshToken))
+        //        {
+        //            return BadRequest();
+        //        }
+
+        //        /*var loginResponseDto =*/
+        //        await _authService.LogoutAsync(refreshToken);
+
+        //        //if (!loginResponseDto.IsValidToken)
+        //        //{
+        //        //    return BadRequest("Token is not valid!");
+        //        //}
+
+        //        return Ok();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"Logout failed: {ex.Message}", ex);
+        //        return Problem(
+        //            detail: "Please contact support if the problem persists.",
+        //            statusCode: StatusCodes.Status500InternalServerError
+        //        );
+        //    }
+        //}
+
+        //[HttpPost]
         //[Route("Refresh")]
         //public async Task<IActionResult> RefreshToken()
         //{
         //    try
         //    {
         //        var refreshToken = Request.Cookies["refreshtoken"];
-                
+
 
         //        if (string.IsNullOrWhiteSpace(refreshToken))
         //        {
@@ -100,35 +134,6 @@ namespace API.Controllers
         //        }
 
         //        return Ok(loginResponseDto);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex);
-        //    }
-        //}
-
-        //[HttpPost]
-        //[Route("Logout")]
-        //public async Task<IActionResult> Logout()
-        //{
-        //    try
-        //    {
-        //        var refreshToken = Request.Cookies["refreshtoken"];
-
-
-        //        if (string.IsNullOrWhiteSpace(refreshToken))
-        //        {
-        //            return BadRequest();
-        //        }
-
-        //        /*var loginResponseDto =*/ await _authService.LogoutAsync(refreshToken);
-
-        //        //if (!loginResponseDto.IsValidToken)
-        //        //{
-        //        //    return BadRequest("Token is not valid!");
-        //        //}
-
-        //        return Ok();
         //    }
         //    catch (Exception ex)
         //    {
