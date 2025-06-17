@@ -37,8 +37,9 @@ namespace Services
         }
 
         // methods
-        public async Task<IdentityResult> RegisterAsync(RegisterRequestDto registerDto)
-        { 
+        public async Task<LoginResponseDto> RegisterAsync(RegisterRequestDto registerDto)
+        {
+            var loginResponseDto = new LoginResponseDto();
             var identityUser = new IdentityUser
             {
                 UserName = registerDto.UserName,
@@ -46,14 +47,21 @@ namespace Services
             };
             
             var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
-            identityResult = await _userManager.AddToRoleAsync(identityUser, "Guest");
-
             if (!identityResult.Succeeded)
             {
-                throw new InvalidOperationException("Unable to create account. Please try again or contact support.");
+                string errorMessages = string.Join("\n- ", identityResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"- {errorMessages}");
             }
 
-            return identityResult;
+            identityResult = await _userManager.AddToRoleAsync(identityUser, "Guest");
+
+            loginResponseDto = await LoginAsync(new LoginRequestDto()
+            {
+                Email = registerDto.Email,
+                Password = registerDto.Password,
+            });
+
+            return loginResponseDto;
         }
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
@@ -63,13 +71,13 @@ namespace Services
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
             if (user == null)
             {
-                throw new KeyNotFoundException("User with the specified email was not found.");
+                throw new KeyNotFoundException("- User with the specified email was not found.");
             }
             
             var isValidPassword = await _userManager.CheckPasswordAsync(user, loginDto.Password);
             if (!isValidPassword)
             {
-                throw new UnauthorizedAccessException("Invalid password.");
+                throw new UnauthorizedAccessException("- Invalid password.");
             }          
             
             var roles = await _userManager.GetRolesAsync(user);
@@ -81,15 +89,17 @@ namespace Services
             return loginResponseDto;   
         }
 
-        public async Task LogoutAsync(string? encryptedRefreshToken)
+        public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
         {
             if(encryptedRefreshToken == null)
             {
-                throw new ArgumentException("Logout failed due to an unexpected error.");
+                throw new ArgumentException("- Logout failed due to an unexpected error.");
             }
 
             var refreshToken = AesEncryptionHelper.Decrypt<RefreshToken>(encryptedRefreshToken);
-            await _tokenRepository.RemoveRefreshTokenByUserIdAsync(refreshToken.UserId);
+            var isLogedout = await _tokenRepository.RemoveRefreshTokenByUserIdAsync(refreshToken.UserId);
+
+            return isLogedout;
         }
 
         //public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)

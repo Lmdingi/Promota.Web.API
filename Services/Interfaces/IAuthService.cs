@@ -10,9 +10,9 @@ namespace Services.Interfaces
 {
     public interface IAuthService
     {
-        Task<IdentityResult> RegisterAsync(RegisterRequestDto registerDto);
+        Task<LoginResponseDto> RegisterAsync(RegisterRequestDto registerDto);
         Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
-        Task LogoutAsync(string? encryptedRefreshToken);
+        Task<bool> LogoutAsync(string? encryptedRefreshToken);
         //Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }
 }

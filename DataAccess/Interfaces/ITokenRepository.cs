@@ -13,7 +13,7 @@ namespace DataAccess.Interfaces
     {
         string GenerateJWTToken(IdentityUser user, List<string> roles);
         Task<RefreshToken> GenerateRefreshToken(string userId);
-        Task RemoveRefreshTokenByUserIdAsync(string userId);
+        Task<bool> RemoveRefreshTokenByUserIdAsync(string userId);
         //public bool InsertRefreshToken(RefreshToken refreshToken);
         //Task<bool> DisableUserTokenByEmail(string email);
         //Task<bool> DisableUserToken(string token);

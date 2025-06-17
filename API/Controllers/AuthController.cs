@@ -30,13 +30,13 @@ namespace API.Controllers
         {
             try
             {
-                var identityResult = await _authService.RegisterAsync(registerDto); 
-                return Ok(identityResult);
+                var loginResponseDto = await _authService.RegisterAsync(registerDto); 
+                return Ok(loginResponseDto);
             }
             catch (InvalidOperationException ex)
             {
                 _logger.LogError($"Register failed: {ex.Message}", ex);
-                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
@@ -84,10 +84,10 @@ namespace API.Controllers
         {
             try
             {
-                var refreshToken = Request.Cookies["refreshtoken"];       
-                await _authService.LogoutAsync(refreshToken);
+                var refreshToken = Request.Cookies["refreshtoken"];
+                var isLogedout = await _authService.LogoutAsync(refreshToken);
 
-                return Ok(ModelState); 
+                return Ok(isLogedout); 
             }
             catch (ArgumentException ex)
             {
