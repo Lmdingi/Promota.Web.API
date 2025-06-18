@@ -12,6 +12,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RefreshTokenData = DataAccess.Models.Entity.RefreshToken;
 
 namespace Services
 {
@@ -22,17 +23,19 @@ namespace Services
         // fields
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ITokenRepository _tokenRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
 
         // ctors
         public AuthService(
             UserManager<IdentityUser> userManager, 
-            ITokenRepository tokenRepository, 
+            ITokenRepository tokenRepository, IUserRepository userRepository, 
             IMapper mapper
             )
         {
             _userManager = userManager;
             _tokenRepository = tokenRepository;
+            _userRepository = userRepository;
             _mapper = mapper;
         }
 
@@ -54,6 +57,7 @@ namespace Services
             }
 
             identityResult = await _userManager.AddToRoleAsync(identityUser, "Guest");
+            await _userRepository.AddUserAsync(identityUser.Id);
 
             loginResponseDto = await LoginAsync(new LoginRequestDto()
             {
@@ -68,22 +72,24 @@ namespace Services
         { 
             var loginResponseDto = new LoginResponseDto();
 
-            var user = await _userManager.FindByEmailAsync(loginDto.Email);
-            if (user == null)
+            var identityUser = await _userManager.FindByEmailAsync(loginDto.Email);
+            if (identityUser == null)
             {
                 throw new KeyNotFoundException("- User with the specified email was not found.");
             }
             
-            var isValidPassword = await _userManager.CheckPasswordAsync(user, loginDto.Password);
+            var isValidPassword = await _userManager.CheckPasswordAsync(identityUser, loginDto.Password);
             if (!isValidPassword)
             {
                 throw new UnauthorizedAccessException("- Invalid password.");
             }          
             
-            var roles = await _userManager.GetRolesAsync(user);
+            var roles = await _userManager.GetRolesAsync(identityUser);  
+            loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(identityUser, roles.ToList());
 
-            loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(user, roles.ToList());
-            var refreshToken = await _tokenRepository.GenerateRefreshToken(user.Id);
+            var userId = await _userRepository.GetUserIdByIdentityIdAsync(identityUser.Id);
+            var refreshToken = await _tokenRepository.GenerateRefreshToken(identityUser.Id, userId);
+
             loginResponseDto.RefreshToken = AesEncryptionHelper.Encrypt(refreshToken);
                         
             return loginResponseDto;   
@@ -97,7 +103,8 @@ namespace Services
             }
 
             var refreshToken = AesEncryptionHelper.Decrypt<RefreshToken>(encryptedRefreshToken);
-            var isLogedout = await _tokenRepository.RemoveRefreshTokenByUserIdAsync(refreshToken.UserId);
+            var refreshTokenData = _mapper.Map<RefreshTokenData>(refreshToken);
+            var isLogedout = await _tokenRepository.RemoveRefreshTokenAsync(refreshTokenData);
 
             return isLogedout;
         }

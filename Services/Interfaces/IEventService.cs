@@ -9,7 +9,6 @@ namespace Services.Interfaces
 {
     public interface IEventService
     {
-        Task<List<EventInformationDto>> GetAllEvents(); 
-        Task<EventInformationDto> CreateEvent(EventInformationDto eventInformation);
+        Task<CreateEventResponseDto> CreateEventAsync(CreateEventRequestDto createEventDto, string userId);
     }
 }

@@ -1,71 +1,55 @@
 ﻿using AutoMapper;
 using DataAccess.DbContexts;
 using DataAccess.Interfaces;
-using DataAccess.Models.Domain;
 using Services.Interfaces;
+using Services.Models;
 using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EventData = DataAccess.Models.Entity.Event;
 
 namespace Services
 {
     public class EventService : IEventService
     {
-        // props
-
-        // fields
         private readonly IEventRepository _eventRepository;
         private readonly IMapper _mapper;
 
-        // ctors
         public EventService(IEventRepository eventRepository, IMapper mapper)
         {
             _eventRepository = eventRepository;
             _mapper = mapper;
         }
 
-        // methods
-        public async Task<EventInformationDto> CreateEvent(EventInformationDto eventInformation)
+        public async Task<CreateEventResponseDto> CreateEventAsync(CreateEventRequestDto createEventDto, string userId)
         {
-            try
+            var newEvent = new Event
             {
-                var e = _mapper.Map<EventInformationDomain>(eventInformation);
+                Id = Guid.NewGuid().ToString(),
+                Title = createEventDto.Title,
+                EventDate = createEventDto.EventDate,
+                CreatedAt = DateTime.Now,
+                Location = createEventDto.Location,
+                Price = createEventDto.Price,
+                CreatorId = userId,
+            };
 
-                var ev = await _eventRepository.CreateEvent(e);
+            var newEventEntity = _mapper.Map<EventData>(newEvent);
+            var isCreated = await _eventRepository.CreateEventAsync(newEventEntity);
 
-                var ne = _mapper.Map<EventInformationDto>(ev);
-
-                return ne;
-            }
-            catch (Exception ex)
+            if (!isCreated)
             {
-                throw new Exception(ex.Message);
+                throw new InvalidOperationException("Failed to create the event. Please try again later or contact support if the issue persists.");
             }
+
+            return new CreateEventResponseDto
+            {
+                EventId = newEvent.Id,
+            };
         }
-
-        public async Task<List<EventInformationDto>> GetAllEvents()
-        {
-            try
-            {
-                var events = await _eventRepository.GetAllEvents();
-
-                var eventsInfo = new List<EventInformationDto>();
-
-                foreach (var e in events)
-                {
-                    var ne = _mapper.Map<EventInformationDto>(e);                    
-                    eventsInfo.Add(ne);
-                }
-
-                return eventsInfo;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message);
-            }
-        }
+     
     }
 }

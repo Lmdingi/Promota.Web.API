@@ -19,8 +19,13 @@ namespace Services.Utils
         // ctors
 
         // methods
-        public static string Encrypt<T>(T obj)
+        public static string? Encrypt<T>(T? obj)
         {
+            if (obj == null)
+            {
+                return null;
+            }
+
             string json = JsonSerializer.Serialize(obj);
             using (Aes aes = Aes.Create())
             {
@@ -40,8 +45,13 @@ namespace Services.Utils
             }
         }
 
-        public static T Decrypt<T>(string encrypted)
+        public static T? Decrypt<T>(string? encrypted)
         {
+            if (string.IsNullOrEmpty(encrypted))
+            {
+                return default;
+            }
+
             byte[] cipherBytes = Convert.FromBase64String(encrypted);
 
             using (Aes aes = Aes.Create())

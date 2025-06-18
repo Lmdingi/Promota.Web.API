@@ -1,6 +1,5 @@
 ﻿using DataAccess.DbContexts;
 using DataAccess.Interfaces;
-using DataAccess.Models.Domain;
 using DataAccess.Models.Entity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -55,23 +54,31 @@ namespace DataAccess.Repositories
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public async Task<RefreshToken> GenerateRefreshToken(string userId)
+        public async Task<RefreshToken> GenerateRefreshToken(string identityUserId, string userId)
         {
-            await RemoveRefreshTokenByUserIdAsync(userId);
+            await RemoveRefreshTokenByUserIdAsync(identityUserId);
 
             var refreshToken = new RefreshToken
             {
                 Id = Guid.NewGuid().ToString(),
-                UserId = userId,               
+                IdentityUserId = identityUserId, 
+                UserId = userId,
                 CreatedAt = DateTime.Now,
                 ExpiresAt = DateTime.Now.AddMonths(1),
-                IsActive = true,
             };
             
             _authDbContext.RefreshTokens.Add(refreshToken);
             await _authDbContext.SaveChangesAsync();
 
             return refreshToken;
+        }
+
+        public async Task<bool> RemoveRefreshTokenAsync(RefreshToken refreshToken)
+        {
+            _authDbContext.RefreshTokens.Remove(refreshToken);
+            var isRemoved =  await _authDbContext.SaveChangesAsync();
+
+            return isRemoved > 0;
         }
 
         public async Task<bool> RemoveRefreshTokenByUserIdAsync(string userId)
@@ -81,9 +88,9 @@ namespace DataAccess.Repositories
             if (refreshToken != null)
             {
                 _authDbContext.RefreshTokens.Remove(refreshToken);
-                await _authDbContext.SaveChangesAsync();
+                var isRemoved = await _authDbContext.SaveChangesAsync();
 
-                return true;
+                return isRemoved > 0;
             }
 
             return false;            

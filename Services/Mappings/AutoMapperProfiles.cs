@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using DataAccess.Models.Domain;
 using Microsoft.AspNetCore.Identity;
 using Services.Models;
 using Services.Models.Dtos;
@@ -8,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EventData = DataAccess.Models.Entity.Event;
 using RefreshTokenData = DataAccess.Models.Entity.RefreshToken;
 
 namespace Services.Mappings
@@ -21,7 +21,8 @@ namespace Services.Mappings
         // ctors
         public AutoMapperProfiles()
         {
-            CreateMap<EventInformationDto, EventInformationDomain>().ReverseMap(); // rm
+            CreateMap<Event, EventData>().ReverseMap();
+            CreateMap<RefreshToken, RefreshTokenData>().ReverseMap();
         }
 
         // methods

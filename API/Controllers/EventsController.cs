@@ -1,11 +1,7 @@
-﻿using DataAccess.DbContexts;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Services.Models.Dtos;
 using Services.Interfaces;
-using System.Threading.Tasks;
+using Services.Models.Dtos;
 
 namespace API.Controllers
 {
@@ -13,50 +9,53 @@ namespace API.Controllers
     [ApiController]
     public class EventsController : ControllerBase
     {
-        // props
-
-        // fields
         private readonly IEventService _eventService;
+        private readonly IUserService _userService;
         private readonly ILogger<EventsController> _logger;
 
-        // ctors
-        public EventsController(IEventService eventService, ILogger<EventsController> logger)
+        public EventsController(IEventService eventService, IUserService userService, ILogger<EventsController> logger)
         {
             _eventService = eventService;
+            _userService = userService;
             _logger = logger;
         }
 
-        // methods
         [HttpPost]
-        [Authorize(Roles = "Writer")]
-        public async Task<IActionResult> CreateEvent([FromBody] EventInformationDto eventInformationDto)
+        public async Task<IActionResult> CreateEvent([FromBody] CreateEventRequestDto createEventDto)
         {
             try
             {
-                var even = await _eventService.CreateEvent(eventInformationDto);
-                return Ok(even);
+                var userId = _userService.GetUserIdFromRefreshTokenByRequest(Request);
+                if (userId == null)
+                {
+                    throw new ArgumentException("User is not found");
+                }
+
+                var createEventResponseDto = await _eventService.CreateEventAsync(createEventDto, userId);
+
+                return Ok(createEventResponseDto);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
             }
         }
 
-        [HttpGet]
-        [Authorize(Roles = "Reader, Writer")]
-        public async Task<IActionResult> GetAll()
-        {
-            try
-            {
-                _logger.LogInformation("Get all events invoked");
-                var events = await _eventService.GetAllEvents();
-                return Ok(events);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Can not get all events, {ex.Message}");
-                return BadRequest(ex.Message);
-            }
-        }
     }
 }
+
+

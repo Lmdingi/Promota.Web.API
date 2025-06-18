@@ -60,9 +60,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 #region db_contexts
-builder.Services.AddDbContext<PromotaDbContext>(options =>
+builder.Services.AddDbContext<EventDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("PromotaDbConnectionStrings"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("EventDbConnectionStrings"));
 });
 
 builder.Services.AddDbContext<AuthDbContext>(options =>
@@ -79,6 +79,8 @@ builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 #region services
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>(); 
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 #endregion
 
 builder.Services.AddAutoMapper(typeof(AutoMapperProfiles));

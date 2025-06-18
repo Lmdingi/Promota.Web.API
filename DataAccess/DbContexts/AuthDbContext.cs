@@ -60,9 +60,9 @@ namespace DataAccess.DbContexts
 
             builder.Entity<IdentityRole>().HasData(roles);
             builder.Entity<RefreshToken>()
-                .HasOne(rt => rt.User)
+                .HasOne(rt => rt.IdentityUser)
                 .WithMany()
-                .HasForeignKey(rt => rt.UserId)
+                .HasForeignKey(rt => rt.IdentityUserId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

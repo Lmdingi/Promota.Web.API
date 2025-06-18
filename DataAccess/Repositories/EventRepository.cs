@@ -1,6 +1,6 @@
 ﻿using DataAccess.DbContexts;
 using DataAccess.Interfaces;
-using DataAccess.Models.Domain;
+using DataAccess.Models.Entity;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -15,28 +15,20 @@ namespace DataAccess.Repositories
         // props
 
         // fields
-        private readonly PromotaDbContext _promotaDbContext;
+        private readonly EventDbContext _eventDbContext;
 
         // ctors
-        public EventRepository(PromotaDbContext promotaDbContext)
+        public EventRepository(EventDbContext eventDbContext)
         {
-            _promotaDbContext = promotaDbContext;
+            _eventDbContext = eventDbContext;
         }
 
-        public async Task<EventInformationDomain> CreateEvent(EventInformationDomain eventInformation)
+        public async Task<bool> CreateEventAsync(Event newEvent)
         {
-             _promotaDbContext.EventInformation.Update(eventInformation);
-            _promotaDbContext.SaveChanges();
+            _eventDbContext.Events.Add(newEvent);
+            var added = await _eventDbContext.SaveChangesAsync();
 
-            return eventInformation;
-        }
-
-        // methods
-        public async Task<List<EventInformationDomain>> GetAllEvents()
-        {
-            var events = await _promotaDbContext.EventInformation.ToListAsync();
-
-            return events;
+            return added > 0;
         }
     }
 }
