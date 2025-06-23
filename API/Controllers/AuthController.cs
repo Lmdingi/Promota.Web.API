@@ -94,12 +94,12 @@ namespace API.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Email Confirmation logic error in confirmemail");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Email Confirmation logic error in confirmemail");
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
@@ -126,17 +126,17 @@ namespace API.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Login logic error in Login");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
             }
             catch (UnauthorizedAccessException ex)
             {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Login logic error in Login");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Login logic error in Login");
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
@@ -144,31 +144,31 @@ namespace API.Controllers
             }
         }
 
-        //[HttpPost]
-        //[Route("Logout")]
-        //public async Task<IActionResult> Logout()
-        //{
-        //    try
-        //    {
-        //        var refreshToken = Request.Cookies["refreshtoken"];
-        //        var isLogedout = await _authService.LogoutAsync(refreshToken);
+        [HttpPost]
+        [Route("Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            try
+            {
+                var refreshToken = Request.Cookies["refreshtoken"];
+                var isLogedout = await _authService.LogoutAsync(refreshToken);
 
-        //        return Ok(isLogedout); 
-        //    }
-        //    catch (ArgumentException ex)
-        //    {
-        //        _logger.LogError($"Logout failed: {ex.Message}", ex);
-        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError($"Logout failed: {ex.Message}", ex);
-        //        return Problem(
-        //            detail: "Please contact support if the problem persists.",
-        //            statusCode: StatusCodes.Status500InternalServerError
-        //        );
-        //    }
-        //}
+                return Ok(isLogedout);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Logout failed: {ex.Message}", ex);
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
+            }
+        }
 
         //[HttpPost]
         //[Route("Refresh")]

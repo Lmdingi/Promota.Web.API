@@ -79,9 +79,9 @@ namespace DataAccess.Repositories
             return isRemoved > 0;
         }
 
-        public async Task<bool> RemoveRefreshTokenByUserIdAsync(string userId)
+        public async Task<bool> RemoveRefreshTokenByUserIdAsync(string IdentityUserId)
         {
-            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.UserId == userId);
+            var refreshToken = await _authDbContext.RefreshTokens.FirstOrDefaultAsync(r => r.IdentityUserId == IdentityUserId);
 
             if (refreshToken != null)
             {

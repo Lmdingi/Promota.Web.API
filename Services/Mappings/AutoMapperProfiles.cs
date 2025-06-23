@@ -15,7 +15,7 @@ namespace Services.Mappings
         public AutoMapperProfiles()
         {
             CreateMap<EventInformation, Event>().ReverseMap();
-            CreateMap<RefreshToken, RefreshToken>().ReverseMap();
+            CreateMap<RefreshTokenInformaition, RefreshToken>().ReverseMap();
             CreateMap<UserInfomation, IdentityUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
             CreateMap<IdentityUser, UserInfomation>()

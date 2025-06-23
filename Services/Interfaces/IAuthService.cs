@@ -17,7 +17,7 @@ namespace Services.Interfaces
         Task<string> CreateEmailConfirmationTokenAsync(string userEmail, HttpRequest request);
         Task<string> LoginAsync(string identifier, string password);
         Task<string> GenerateRefreshToken(string identifier);
-        //Task<bool> LogoutAsync(string? encryptedRefreshToken);
+        Task<bool> LogoutAsync(string? encryptedRefreshToken);
         //Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }
 }

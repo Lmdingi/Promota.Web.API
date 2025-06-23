@@ -133,19 +133,19 @@ namespace Services
             return refreshTokenDecrypted;
         }
 
-        //public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
-        //{
-        //    if(encryptedRefreshToken == null)
-        //    {
-        //        throw new ArgumentException("- Logout failed due to an unexpected error.");
-        //    }
+        public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
+        {
+            if (encryptedRefreshToken == null)
+            {
+                throw new ArgumentException("- Logout failed due to an unexpected error.");
+            }
 
-        //    var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
-        //    var refreshTokenData = _mapper.Map<RefreshTokenData>(refreshToken);
-        //    var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshTokenData);
+            var RefreshTokenInformaition = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
+            var refreshToken = _mapper.Map<RefreshToken>(RefreshTokenInformaition);
+            var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshToken);
 
-        //    return isLogedout;
-        //}
+            return isLogedout;
+        }
 
         // move this to auth service
         public RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request)
