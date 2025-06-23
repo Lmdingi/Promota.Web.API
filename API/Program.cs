@@ -2,6 +2,7 @@ using DataAccess.DbContexts;
 using DataAccess.Interfaces;
 using DataAccess.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -10,6 +11,7 @@ using Serilog;
 using Services;
 using Services.Interfaces;
 using Services.Mappings;
+using Services.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -73,14 +75,20 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
 
 #region repos
 builder.Services.AddScoped<IEventRepository, EventRepository>();
-builder.Services.AddScoped<ITokenRepository, TokenRepository>();
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 #endregion
+
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SMTP"));
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Directory.GetCurrentDirectory(), "DataProtectionKeys")));
+
 
 #region services
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>(); 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IEmailService, EmailService>(); 
 #endregion
 
 builder.Services.AddAutoMapper(typeof(AutoMapperProfiles));
@@ -141,5 +149,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+
 
 app.Run();

@@ -34,15 +34,33 @@ namespace DataAccess.Migrations.EventDb
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<DateTime>("EventDate")
+                    b.Property<string>("Currency")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Location")
-                        .IsRequired()
+                    b.Property<bool>("IsRomote")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PhysicalLocation")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RemoteLink")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TicketLink")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -69,135 +87,15 @@ namespace DataAccess.Migrations.EventDb
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("DataAccess.Models.Entity.UserRating", b =>
-                {
-                    b.Property<string>("RaterId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("RatedUserId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("RatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Rating")
-                        .HasColumnType("int");
-
-                    b.HasKey("RaterId", "RatedUserId");
-
-                    b.HasIndex("RatedUserId");
-
-                    b.ToTable("UserRatings");
-                });
-
-            modelBuilder.Entity("DataAccess.Models.Entity.UserSubscription", b =>
-                {
-                    b.Property<string>("SubscriberId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("SubscribedToId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("SubscribedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("SubscriberId", "SubscribedToId");
-
-                    b.HasIndex("SubscribedToId");
-
-                    b.ToTable("UserSubscriptions");
-                });
-
-            modelBuilder.Entity("EventAttendees", b =>
-                {
-                    b.Property<string>("EventsId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("AttendeesId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("EventsId", "AttendeesId");
-
-                    b.HasIndex("AttendeesId");
-
-                    b.ToTable("EventAttendees", (string)null);
-                });
-
             modelBuilder.Entity("DataAccess.Models.Entity.Event", b =>
                 {
                     b.HasOne("DataAccess.Models.Entity.User", "Creator")
-                        .WithMany("CreatedEvents")
+                        .WithMany()
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Creator");
-                });
-
-            modelBuilder.Entity("DataAccess.Models.Entity.UserRating", b =>
-                {
-                    b.HasOne("DataAccess.Models.Entity.User", "RatedUser")
-                        .WithMany("RatingsReceived")
-                        .HasForeignKey("RatedUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DataAccess.Models.Entity.User", "Rater")
-                        .WithMany("RatingsGiven")
-                        .HasForeignKey("RaterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("RatedUser");
-
-                    b.Navigation("Rater");
-                });
-
-            modelBuilder.Entity("DataAccess.Models.Entity.UserSubscription", b =>
-                {
-                    b.HasOne("DataAccess.Models.Entity.User", "SubscribedTo")
-                        .WithMany("SubscriptionsReceived")
-                        .HasForeignKey("SubscribedToId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DataAccess.Models.Entity.User", "Subscriber")
-                        .WithMany("SubscriptionsGiven")
-                        .HasForeignKey("SubscriberId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("SubscribedTo");
-
-                    b.Navigation("Subscriber");
-                });
-
-            modelBuilder.Entity("EventAttendees", b =>
-                {
-                    b.HasOne("DataAccess.Models.Entity.User", null)
-                        .WithMany()
-                        .HasForeignKey("AttendeesId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DataAccess.Models.Entity.Event", null)
-                        .WithMany()
-                        .HasForeignKey("EventsId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("DataAccess.Models.Entity.User", b =>
-                {
-                    b.Navigation("CreatedEvents");
-
-                    b.Navigation("RatingsGiven");
-
-                    b.Navigation("RatingsReceived");
-
-                    b.Navigation("SubscriptionsGiven");
-
-                    b.Navigation("SubscriptionsReceived");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,6 +1,8 @@
-﻿using Azure.Core;
+﻿using AutoMapper;
+using Azure.Core;
 using DataAccess.Interfaces;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Services.Interfaces;
 using Services.Models;
@@ -16,37 +18,56 @@ namespace Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly IMapper _mapper;
 
-        public UserService(IUserRepository userRepository)
+        public UserService(IUserRepository userRepository, UserManager<IdentityUser> userManager, IMapper mapper)
         {
             _userRepository = userRepository;
+            _userManager = userManager;
+            _mapper = mapper;
         }
+
+        public async Task<bool> AddUserByEmailAsync(string email)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(email);
+
+            if (identityUser == null)
+            {
+                throw new InvalidOperationException("User not found");
+            }
+
+            var isAdded = await _userRepository.AddUserByIdentityUserIdAsync(identityUser.Id);
+
+            return isAdded;
+        }
+
         public async Task<string?> GetUserIdByIdentityIdAsync(string identityId)
         {
-            var userId = await _userRepository.GetUserIdByIdentityIdAsync(identityId);
+            var userId = await _userRepository.GetUserIdByIdentityUserIdAsync(identityId);
 
             return userId;
         }
-        public string GetUserIdFromRefreshTokenByRequest(HttpRequest request)
-        {
-            var refreshToken = GetRefreshtokenFromRequest(request);
 
-            if (refreshToken == null)
+        public async Task<UserInfomation> GetUserInformationByUserIdAsync(string userId)
+        {
+            var identityUserId = await _userRepository.GetIdentityUserIdByUserIdAsync(userId);
+
+            if (string.IsNullOrWhiteSpace(identityUserId))
             {
-                return null;
+                throw new InvalidOperationException("User not found");
             }
 
-            
-            return refreshToken.UserId;
-        }
+            var identityUser = await _userManager.FindByIdAsync(identityUserId);
 
-        public RefreshToken? GetRefreshtokenFromRequest(HttpRequest request)
-        {
-            var encryptedRefreshToken = request.Cookies["refreshtoken"];
+            if (identityUser == null)
+            {
+                throw new InvalidOperationException("User not found");
+            }
 
-            var refreshToken = AesEncryptionHelper.Decrypt<RefreshToken>(encryptedRefreshToken);
+            var user = _mapper.Map<UserInfomation>(identityUser);
 
-            return refreshToken;
+            return user;
         }
     }
 }

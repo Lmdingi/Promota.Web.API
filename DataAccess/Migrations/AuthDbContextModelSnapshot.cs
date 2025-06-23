@@ -73,29 +73,6 @@ namespace DataAccess.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "d3f29c08-4c65-4e6e-9a13-3b3b4f6f6b5a",
-                            ConcurrencyStamp = "d3f29c08-4c65-4e6e-9a13-3b3b4f6f6b5a",
-                            Name = "Guest",
-                            NormalizedName = "GUEST"
-                        },
-                        new
-                        {
-                            Id = "d9428888-122b-11e1-b85c-61cd3cbb3210",
-                            ConcurrencyStamp = "d9428888-122b-11e1-b85c-61cd3cbb3210",
-                            Name = "Reader",
-                            NormalizedName = "READER"
-                        },
-                        new
-                        {
-                            Id = "5a1c3d12-4a76-4a43-9c93-7b2f19b91aaf",
-                            ConcurrencyStamp = "5a1c3d12-4a76-4a43-9c93-7b2f19b91aaf",
-                            Name = "Writer",
-                            NormalizedName = "WRITER"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

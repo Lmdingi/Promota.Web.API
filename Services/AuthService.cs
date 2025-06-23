@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using Azure.Core;
 using DataAccess.Interfaces;
+using DataAccess.Models.Entity;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Services.Interfaces;
 using Services.Models;
-using Services.Models.Dtos;
 using Services.Utils;
 using System;
 using System.Collections.Generic;
@@ -12,88 +14,106 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using RefreshTokenData = DataAccess.Models.Entity.RefreshToken;
 
 namespace Services
 {
     public class AuthService : IAuthService
     {
-        // props
-
-        // fields
         private readonly UserManager<IdentityUser> _userManager;
-        private readonly ITokenRepository _tokenRepository;
-        private readonly IUserRepository _userRepository;
+        private readonly IAuthRepository _authRepository;
         private readonly IMapper _mapper;
 
-        // ctors
-        public AuthService(
-            UserManager<IdentityUser> userManager, 
-            ITokenRepository tokenRepository, IUserRepository userRepository, 
-            IMapper mapper
-            )
+        public AuthService(IAuthRepository authRepository, UserManager<IdentityUser> userManager, IMapper mapper)
         {
             _userManager = userManager;
-            _tokenRepository = tokenRepository;
-            _userRepository = userRepository;
+            _authRepository = authRepository;
             _mapper = mapper;
         }
 
-        // methods
-        public async Task<LoginResponseDto> RegisterAsync(RegisterRequestDto registerDto)
-        {
-            var loginResponseDto = new LoginResponseDto();
-            var identityUser = new IdentityUser
-            {
-                UserName = registerDto.UserName,
-                Email = registerDto.Email,
-            };
-            
-            var identityResult = await _userManager.CreateAsync(identityUser, registerDto.Password);
+        public async Task RegisterAsync(IdentityUser identityUser, string password)
+        {            
+            var identityResult = await _userManager.CreateAsync(identityUser, password);
             if (!identityResult.Succeeded)
             {
                 string errorMessages = string.Join("\n- ", identityResult.Errors.Select(e => e.Description));
                 throw new InvalidOperationException($"- {errorMessages}");
             }
-
-            identityResult = await _userManager.AddToRoleAsync(identityUser, "Guest");
-            await _userRepository.AddUserAsync(identityUser.Id);
-
-            loginResponseDto = await LoginAsync(new LoginRequestDto()
-            {
-                Email = registerDto.Email,
-                Password = registerDto.Password,
-            });
-
-            return loginResponseDto;
         }
 
-        public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
-        { 
-            var loginResponseDto = new LoginResponseDto();
+        public async Task<string> CreateEmailConfirmationTokenAsync(string userEmail, HttpRequest request)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(userEmail);
 
-            var identityUser = await _userManager.FindByEmailAsync(loginDto.Email);
             if (identityUser == null)
             {
-                throw new KeyNotFoundException("- User with the specified email was not found.");
+                throw new InvalidOperationException("User not found");
             }
-            
-            var isValidPassword = await _userManager.CheckPasswordAsync(identityUser, loginDto.Password);
-            if (!isValidPassword)
-            {
-                throw new UnauthorizedAccessException("- Invalid password.");
-            }          
-            
-            var roles = await _userManager.GetRolesAsync(identityUser);  
-            loginResponseDto.AccessToken = _tokenRepository.GenerateJWTToken(identityUser, roles.ToList());
 
-            var userId = await _userRepository.GetUserIdByIdentityIdAsync(identityUser.Id);
-            var refreshToken = await _tokenRepository.GenerateRefreshToken(identityUser.Id, userId);
+            var confirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(identityUser);
+            var encodedToken = Uri.EscapeDataString(confirmationToken);
 
-            loginResponseDto.RefreshToken = AesEncryptionHelper.Encrypt(refreshToken);
-                        
-            return loginResponseDto;   
+            var confirmationUrl = $"{request.Scheme}://{request.Host}/api/auth/confirmemail?userId={identityUser.Id}&token={encodedToken}";
+
+            return confirmationUrl;
         }
+
+        public async Task<bool> ConfirmEmailAsync(string userId, string confirmationEmailToken)
+        {
+            var identityUser = await _userManager.FindByIdAsync(userId);
+
+            if (identityUser == null)
+            {
+                throw new KeyNotFoundException("- User not found.");
+            }
+
+            var decodedToken = Uri.UnescapeDataString(confirmationEmailToken);
+            var result = await _userManager.ConfirmEmailAsync(identityUser, decodedToken);
+
+            if (!result.Succeeded)
+            {
+                string errorMessages = string.Join("\n- ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"- {errorMessages}");
+            }
+
+            return true;
+        }
+        
+
+        //public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
+        //{ 
+        //    var loginResponseDto = new LoginResponseDto();
+
+        //    var identityUser = await _userManager.FindByEmailAsync(loginDto.Identifier);
+
+        //    if (identityUser == null)
+        //    {
+        //        identityUser = await _userManager.FindByNameAsync(loginDto.Identifier);
+        //    }
+
+        //    if (identityUser == null)
+        //    {
+        //        throw new KeyNotFoundException("- Invalid username or email.");
+        //    }
+            
+        //    var isValidPassword = await _userManager.CheckPasswordAsync(identityUser, loginDto.Password);
+
+        //    if (!isValidPassword)
+        //    {
+        //        throw new UnauthorizedAccessException("- Invalid password.");
+        //    }          
+            
+        //    var roles = await _userManager.GetRolesAsync(identityUser);  
+        //    loginResponseDto.AccessToken = _authRepository.GenerateJWTToken(identityUser, roles.ToList());
+
+        //    var userId = "" /*= await _userRepository.GetUserIdByIdentityUserIdAsync(identityUser.Id)*/;
+        //    var refreshToken = await _authRepository.GenerateRefreshToken(identityUser.Id, userId);
+
+        //    loginResponseDto.RefreshToken = AesEncryptionHelper.Encrypt(refreshToken);
+
+        //    return loginResponseDto;   
+        //}
 
         public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
         {
@@ -102,11 +122,21 @@ namespace Services
                 throw new ArgumentException("- Logout failed due to an unexpected error.");
             }
 
-            var refreshToken = AesEncryptionHelper.Decrypt<RefreshToken>(encryptedRefreshToken);
+            var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
             var refreshTokenData = _mapper.Map<RefreshTokenData>(refreshToken);
-            var isLogedout = await _tokenRepository.RemoveRefreshTokenAsync(refreshTokenData);
+            var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshTokenData);
 
             return isLogedout;
+        }
+
+        // move this to auth service
+        public RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request)
+        {
+            var encryptedRefreshToken = request.Cookies["refreshtoken"];
+
+            var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
+
+            return refreshToken;
         }
 
         //public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)

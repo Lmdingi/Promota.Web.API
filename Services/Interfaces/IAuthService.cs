@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Services.Models.Dtos;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Services.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,9 +11,12 @@ namespace Services.Interfaces
 {
     public interface IAuthService
     {
-        Task<LoginResponseDto> RegisterAsync(RegisterRequestDto registerDto);
-        Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
-        Task<bool> LogoutAsync(string? encryptedRefreshToken);
+        Task RegisterAsync(IdentityUser identityUser, string password);
+        RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request);
+        Task<bool> ConfirmEmailAsync(string userId, string confirmationEmailToken);
+        Task<string> CreateEmailConfirmationTokenAsync(string userEmail, HttpRequest request);
+        //Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
+        //Task<bool> LogoutAsync(string? encryptedRefreshToken);
         //Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }
 }

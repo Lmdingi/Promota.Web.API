@@ -23,12 +23,21 @@ namespace DataAccess.Repositories
             _eventDbContext = eventDbContext;
         }
 
-        public async Task<bool> CreateEventAsync(Event newEvent)
+        public async Task<bool> CreateEventAsync(Event eventEntity)
         {
-            _eventDbContext.Events.Add(newEvent);
+            eventEntity.Id = Guid.NewGuid().ToString();
+            eventEntity.CreatedAt = DateTime.Now;
+            
+            _eventDbContext.Events.Add(eventEntity);
             var added = await _eventDbContext.SaveChangesAsync();
 
             return added > 0;
+        }
+
+        public async Task<List<Event>> GetEventsAsync()
+        {
+            var allEvents = await _eventDbContext.Events.ToListAsync();
+            return allEvents;
         }
     }
 }

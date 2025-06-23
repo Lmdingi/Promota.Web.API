@@ -1,15 +1,16 @@
 ﻿using AutoMapper;
 using DataAccess.DbContexts;
 using DataAccess.Interfaces;
+using DataAccess.Models.Entity;
+using DataAccess.Repositories;
 using Services.Interfaces;
 using Services.Models;
-using Services.Models.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using EventData = DataAccess.Models.Entity.Event;
+
 
 namespace Services
 {
@@ -24,32 +25,31 @@ namespace Services
             _mapper = mapper;
         }
 
-        public async Task<CreateEventResponseDto> CreateEventAsync(CreateEventRequestDto createEventDto, string userId)
+        public async Task<string> CreateEventAsync(EventInformation eventModel)
         {
-            var newEvent = new Event
-            {
-                Id = Guid.NewGuid().ToString(),
-                Title = createEventDto.Title,
-                EventDate = createEventDto.EventDate,
-                CreatedAt = DateTime.Now,
-                Location = createEventDto.Location,
-                Price = createEventDto.Price,
-                CreatorId = userId,
-            };
+            var eventEntity = _mapper.Map<Event>(eventModel);
 
-            var newEventEntity = _mapper.Map<EventData>(newEvent);
-            var isCreated = await _eventRepository.CreateEventAsync(newEventEntity);
+            var isCreated = await _eventRepository.CreateEventAsync(eventEntity);
 
             if (!isCreated)
             {
                 throw new InvalidOperationException("Failed to create the event. Please try again later or contact support if the issue persists.");
             }
-
-            return new CreateEventResponseDto
-            {
-                EventId = newEvent.Id,
-            };
+            return eventEntity.Id;
         }
-     
+
+        public async Task<List<EventInformation>> GetEventsAsync()
+        {
+            var eventEntityList = await _eventRepository.GetEventsAsync();
+
+            List<EventInformation> events = new List<EventInformation>();
+            foreach (var eventEntity in eventEntityList)
+            {
+                var eventModel = _mapper.Map<EventInformation>(eventEntity);
+                events.Add(eventModel);
+            }
+
+            return events;
+        }
     }
 }

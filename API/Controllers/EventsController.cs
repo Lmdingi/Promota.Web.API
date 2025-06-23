@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Services.Models.Dtos;
+using Services.Models;
 
 namespace API.Controllers
 {
@@ -11,47 +12,75 @@ namespace API.Controllers
     {
         private readonly IEventService _eventService;
         private readonly IUserService _userService;
+        private readonly IAuthService _authService;
         private readonly ILogger<EventsController> _logger;
 
-        public EventsController(IEventService eventService, IUserService userService, ILogger<EventsController> logger)
+        public EventsController(IEventService eventService, IUserService userService, IAuthService authService, ILogger<EventsController> logger)
         {
             _eventService = eventService;
             _userService = userService;
+            _authService = authService;
             _logger = logger;
         }
 
+        [Authorize]
         [HttpPost]
-        public async Task<IActionResult> CreateEvent([FromBody] CreateEventRequestDto createEventDto)
+        public async Task<IActionResult> CreateEvent([FromBody] EventInformation eventModel)
         {
             try
             {
-                var userId = _userService.GetUserIdFromRefreshTokenByRequest(Request);
-                if (userId == null)
+                var refreshToken = _authService.GetRefreshtokenFromRequest(Request);
+                if (refreshToken == null)
                 {
-                    throw new ArgumentException("User is not found");
+                    return Problem("User not found or token is invalid.", statusCode: StatusCodes.Status401Unauthorized);
                 }
 
-                var createEventResponseDto = await _eventService.CreateEventAsync(createEventDto, userId);
+                eventModel.Creator.Id = refreshToken.UserId;
+                var eventId = await _eventService.CreateEventAsync(eventModel);
 
-                return Ok(createEventResponseDto);
+                return Ok(eventId);
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Business logic error in CreateEvent");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Invalid input in CreateEvent");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"CreateEvent failed: {ex.Message}", ex);
-                return Problem(
-                    detail: "Please contact support if the problem persists.",
-                    statusCode: StatusCodes.Status500InternalServerError
-                );
+                _logger.LogError(ex, "Unexpected error in CreateEvent");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetEvents()
+        {
+            try
+            {
+                var events = await _eventService.GetEventsAsync();
+
+                foreach (var eventModel in events)
+                {
+                    //var creator = await _userService.GetUserInformationByUserIdAsync(eventModel.CreatorId);
+                    //eventModel.Creator = creator;
+                }
+
+                return Ok(events);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Business logic error in GetEvents");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error in GetEvents");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
             }
         }
 

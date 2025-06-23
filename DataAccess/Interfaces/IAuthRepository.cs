@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace DataAccess.Interfaces
 {
-    public interface ITokenRepository
+    public interface IAuthRepository
     {
         string GenerateJWTToken(IdentityUser user, List<string> roles);
         Task<RefreshToken> GenerateRefreshToken(string identityUserId, string userId);

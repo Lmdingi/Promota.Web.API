@@ -1,6 +1,7 @@
 ﻿using DataAccess.DbContexts;
 using DataAccess.Interfaces;
 using DataAccess.Models.Entity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ namespace DataAccess.Repositories
             _eventDbContext = eventDbContext;
         }
 
-        public async Task<bool> AddUserAsync(string IdentityUserId)
+        public async Task<bool> AddUserByIdentityUserIdAsync(string IdentityUserId)
         {
             var user = new User()
             {
@@ -33,7 +34,19 @@ namespace DataAccess.Repositories
             return added > 0;
         }
 
-        public async Task<string?> GetUserIdByIdentityIdAsync(string identityUserId)
+        public async Task<string?> GetIdentityUserIdByUserIdAsync(string userId)
+        {
+            var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+            {
+                return null;
+            }
+
+            return user.IdentityUserId;
+        }
+
+        public async Task<string?> GetUserIdByIdentityUserIdAsync(string identityUserId)
         {
             var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.IdentityUserId == identityUserId);
 

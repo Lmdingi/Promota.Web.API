@@ -9,6 +9,7 @@ namespace DataAccess.Interfaces
 {
     public interface IEventRepository
     {
-        public Task<bool> CreateEventAsync(Event newEvent);
+        public Task<bool> CreateEventAsync(Event eventEntity);
+        Task<List<Event>> GetEventsAsync();
     }
 }

@@ -13,7 +13,7 @@ namespace DataAccess.Models.Entity
         public DateTime CreatedAt { get; set; }
         public DateTime ExpiresAt { get; set; }
         public string UserId { get; set; }
-        public string IdentityUserId { get; set; } // FK to AspNetUsers.Id
-        public IdentityUser? IdentityUser { get; set; }  // Navigation property
+        public string IdentityUserId { get; set; } 
+        public IdentityUser? IdentityUser { get; set; }
     }
 }

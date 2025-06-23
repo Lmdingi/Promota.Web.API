@@ -1,4 +1,4 @@
-﻿using Services.Models.Dtos;
+﻿using Services.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +9,7 @@ namespace Services.Interfaces
 {
     public interface IEventService
     {
-        Task<CreateEventResponseDto> CreateEventAsync(CreateEventRequestDto createEventDto, string userId);
+        Task<string> CreateEventAsync(EventInformation eventModel);
+        Task<List<EventInformation>> GetEventsAsync();
     }
 }

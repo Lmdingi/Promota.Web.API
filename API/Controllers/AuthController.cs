@@ -1,8 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using API.Dtos;
+using DataAccess.Models.Entity;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Services.Models.Dtos;
+using Services.Models;
 using System.ComponentModel.DataAnnotations;
+using System.Web;
 
 namespace API.Controllers
 {
@@ -10,37 +14,61 @@ namespace API.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        // props
-
-        // fields
         private readonly IAuthService _authService;
+        private readonly IUserService _userService;
+        private readonly IEmailService _emailService;
         private readonly ILogger<AuthController> _logger;
 
-        // ctors
-        public AuthController(IAuthService authService, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService, IUserService userService, IEmailService emailService, ILogger<AuthController> logger)
         {
             _authService = authService;
+            _userService = userService;
+            _emailService = emailService;
             _logger = logger;
         }
 
-        // methods
         [HttpPost]
         [Route("Register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerDto)
         {
             try
             {
-                var loginResponseDto = await _authService.RegisterAsync(registerDto); 
-                return Ok(loginResponseDto);
+                // register user
+                var identityUser = new IdentityUser
+                {
+                    UserName = registerDto.UserName,
+                    Email = registerDto.Email,
+                };
+
+                await _authService.RegisterAsync(identityUser, registerDto.Password);
+
+                // add event_db reference
+
+                bool isAdded = await _userService.AddUserByEmailAsync(registerDto.Email);
+
+                // email confirmation
+                var confirmationUrl = await _authService.CreateEmailConfirmationTokenAsync(registerDto.Email, Request);
+
+                var email = new Email
+                {
+                    To = registerDto.Email,
+                    Subject = "Confirm your email",
+                    Body = $"Please confirm your account by clicking this link: <a href=\"{confirmationUrl}\">link</a>"
+                };
+
+                await _emailService.SendEmailAsync(email);
+
+                return Ok(confirmationUrl);
+             
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError($"Register failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Register logic error in Register");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Register failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Register logic error in Register");
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
@@ -48,61 +76,94 @@ namespace API.Controllers
             }
         }
 
-        [HttpPost]
-        [Route("Login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
+        [HttpGet("confirmemail")]
+        public async Task<IActionResult> ConfirmEmail(string userId, string token)
         {
             try
             {
-                var loginResponseDto = await _authService.LoginAsync(loginDto);
+                var isConfirmed = await _authService.ConfirmEmailAsync(userId, token);
 
-                return Ok(loginResponseDto);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
-                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
-                return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Login failed: {ex.Message}", ex);
-                return Problem(
-                    detail: "Please contact support if the problem persists.",
-                    statusCode: StatusCodes.Status500InternalServerError
-                );
-            }
-        }
+                if (!isConfirmed)
+                {
+                    return Problem(detail: "Email Confirmation Failed", statusCode: StatusCodes.Status400BadRequest);
+                }
 
-        [HttpPost]
-        [Route("Logout")]
-        public async Task<IActionResult> Logout()
-        {
-            try
-            {
-                var refreshToken = Request.Cookies["refreshtoken"];
-                var isLogedout = await _authService.LogoutAsync(refreshToken);
-
-                return Ok(isLogedout); 
+                return Ok("Email confirmed successfully.");
             }
-            catch (ArgumentException ex)
+            catch (InvalidOperationException ex)
             {
-                _logger.LogError($"Logout failed: {ex.Message}", ex);
+                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Logout failed: {ex.Message}", ex);
+                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
                 );
             }
+
         }
+
+
+
+        //[HttpPost]
+        //[Route("Login")]
+        //public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
+        //{
+        //    try
+        //    {
+
+        //        var loginResponseDto = await _authService.LoginAsync(loginDto);
+
+        //        return Ok(loginResponseDto);
+        //    }
+        //    catch (KeyNotFoundException ex)
+        //    {
+        //        _logger.LogError($"Login failed: {ex.Message}", ex);
+        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+        //    }
+        //    catch (UnauthorizedAccessException ex)
+        //    {
+        //        _logger.LogError($"Login failed: {ex.Message}", ex);
+        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"Login failed: {ex.Message}", ex);
+        //        return Problem(
+        //            detail: "Please contact support if the problem persists.",
+        //            statusCode: StatusCodes.Status500InternalServerError
+        //        );
+        //    }
+        //}
+
+        //[HttpPost]
+        //[Route("Logout")]
+        //public async Task<IActionResult> Logout()
+        //{
+        //    try
+        //    {
+        //        var refreshToken = Request.Cookies["refreshtoken"];
+        //        var isLogedout = await _authService.LogoutAsync(refreshToken);
+
+        //        return Ok(isLogedout); 
+        //    }
+        //    catch (ArgumentException ex)
+        //    {
+        //        _logger.LogError($"Logout failed: {ex.Message}", ex);
+        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"Logout failed: {ex.Message}", ex);
+        //        return Problem(
+        //            detail: "Please contact support if the problem persists.",
+        //            statusCode: StatusCodes.Status500InternalServerError
+        //        );
+        //    }
+        //}
 
         //[HttpPost]
         //[Route("Refresh")]

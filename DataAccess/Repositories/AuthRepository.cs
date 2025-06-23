@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace DataAccess.Repositories
 {
-    public class TokenRepository : ITokenRepository
+    public class AuthRepository : IAuthRepository
     {
         // props
 
@@ -25,7 +25,7 @@ namespace DataAccess.Repositories
         private readonly UserManager<IdentityUser> _userManager;
 
         // ctors
-        public TokenRepository(IConfiguration configuration, AuthDbContext authDbContext, UserManager<IdentityUser> userManager)
+        public AuthRepository(IConfiguration configuration, AuthDbContext authDbContext, UserManager<IdentityUser> userManager)
         {
             _configuration = configuration;
             _authDbContext = authDbContext;

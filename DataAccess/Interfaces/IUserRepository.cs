@@ -8,7 +8,8 @@ namespace DataAccess.Interfaces
 {
     public interface IUserRepository
     {
-        Task<bool> AddUserAsync(string id);
-        Task<string?> GetUserIdByIdentityIdAsync(string identityId);
+        Task<bool> AddUserByIdentityUserIdAsync(string IdentityUserId);
+        Task<string?> GetIdentityUserIdByUserIdAsync(string userId);
+        Task<string?> GetUserIdByIdentityUserIdAsync(string identityId);
     }
 }

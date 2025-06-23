@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Services.Models
+{
+    public class EventInformation
+    {
+        public string? Id { get; set; }
+        public string Title { get; set; }
+        public DateTime CreatedAt { get; set; }
+        //public string? CreatorId { get; set; }
+        public UserInfomation? Creator { get; set; }
+        public string TimeZone { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public bool IsRomote { get; set; }
+        public string? RemoteLink { get; set; }
+        public string? PhysicalLocation { get; set; }
+        public decimal Price { get; set; }
+        public string? Currency { get; set; }
+        public string? TicketLink { get; set; }
+    }
+}

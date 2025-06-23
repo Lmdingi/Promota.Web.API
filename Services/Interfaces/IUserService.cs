@@ -10,7 +10,8 @@ namespace Services.Interfaces
 {
     public interface IUserService
     {
-        string GetUserIdFromRefreshTokenByRequest(HttpRequest request);
-        RefreshToken? GetRefreshtokenFromRequest(HttpRequest request);
+        Task<bool> AddUserByEmailAsync(string email);
+        Task<string?> GetUserIdByIdentityIdAsync(string identityId);
+        Task<UserInfomation> GetUserInformationByUserIdAsync(string userId);
     }
 }
