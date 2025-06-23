@@ -54,15 +54,13 @@ namespace DataAccess.Repositories
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public async Task<RefreshToken> GenerateRefreshToken(string identityUserId, string userId)
+        public async Task<RefreshToken> GenerateRefreshToken(User user)
         {
-            await RemoveRefreshTokenByUserIdAsync(identityUserId);
-
             var refreshToken = new RefreshToken
             {
                 Id = Guid.NewGuid().ToString(),
-                IdentityUserId = identityUserId, 
-                UserId = userId,
+                IdentityUserId = user.IdentityUserId, 
+                UserId = user.Id,
                 CreatedAt = DateTime.Now,
                 ExpiresAt = DateTime.Now.AddMonths(1),
             };

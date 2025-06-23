@@ -15,7 +15,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
-using RefreshTokenData = DataAccess.Models.Entity.RefreshToken;
 
 namespace Services
 {
@@ -23,12 +22,14 @@ namespace Services
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IAuthRepository _authRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
 
-        public AuthService(IAuthRepository authRepository, UserManager<IdentityUser> userManager, IMapper mapper)
+        public AuthService(IAuthRepository authRepository, IUserRepository userRepository, UserManager<IdentityUser> userManager, IMapper mapper)
         {
             _userManager = userManager;
             _authRepository = authRepository;
+            _userRepository = userRepository;
             _mapper = mapper;
         }
 
@@ -79,55 +80,72 @@ namespace Services
 
             return true;
         }
-        
 
-        //public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto)
-        //{ 
-        //    var loginResponseDto = new LoginResponseDto();
 
-        //    var identityUser = await _userManager.FindByEmailAsync(loginDto.Identifier);
-
-        //    if (identityUser == null)
-        //    {
-        //        identityUser = await _userManager.FindByNameAsync(loginDto.Identifier);
-        //    }
-
-        //    if (identityUser == null)
-        //    {
-        //        throw new KeyNotFoundException("- Invalid username or email.");
-        //    }
-            
-        //    var isValidPassword = await _userManager.CheckPasswordAsync(identityUser, loginDto.Password);
-
-        //    if (!isValidPassword)
-        //    {
-        //        throw new UnauthorizedAccessException("- Invalid password.");
-        //    }          
-            
-        //    var roles = await _userManager.GetRolesAsync(identityUser);  
-        //    loginResponseDto.AccessToken = _authRepository.GenerateJWTToken(identityUser, roles.ToList());
-
-        //    var userId = "" /*= await _userRepository.GetUserIdByIdentityUserIdAsync(identityUser.Id)*/;
-        //    var refreshToken = await _authRepository.GenerateRefreshToken(identityUser.Id, userId);
-
-        //    loginResponseDto.RefreshToken = AesEncryptionHelper.Encrypt(refreshToken);
-
-        //    return loginResponseDto;   
-        //}
-
-        public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
+        public async Task<string> LoginAsync(string identifier, string password)
         {
-            if(encryptedRefreshToken == null)
+            var identityUser = await _userManager.FindByEmailAsync(identifier);
+
+            if (identityUser == null)
             {
-                throw new ArgumentException("- Logout failed due to an unexpected error.");
+                identityUser = await _userManager.FindByNameAsync(identifier);
             }
 
-            var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
-            var refreshTokenData = _mapper.Map<RefreshTokenData>(refreshToken);
-            var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshTokenData);
+            if (identityUser == null)
+            {
+                throw new KeyNotFoundException("- Invalid username or email.");
+            }
 
-            return isLogedout;
+            var isValidPassword = await _userManager.CheckPasswordAsync(identityUser,password);
+
+            if (!isValidPassword)
+            {
+                throw new UnauthorizedAccessException("- Invalid password.");
+            }
+
+            var roles = await _userManager.GetRolesAsync(identityUser);
+            var accessToken = _authRepository.GenerateJWTToken(identityUser, roles.ToList());
+
+            return accessToken;
         }
+
+        public async Task<string> GenerateRefreshToken(string identifier)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(identifier);
+
+            if (identityUser == null)
+            {
+                identityUser = await _userManager.FindByNameAsync(identifier);
+            }
+
+            if (identityUser == null)
+            {
+                throw new KeyNotFoundException("- Invalid username or email.");
+            }
+
+            await _authRepository.RemoveRefreshTokenByUserIdAsync(identityUser.Id);
+
+            var user = await _userRepository.GetUserByIdentityUserIdAsync(identityUser.Id);
+            var refreshToken = await _authRepository.GenerateRefreshToken(user);
+
+            var refreshTokenDecrypted = AesEncryptionHelper.Encrypt(refreshToken);
+
+            return refreshTokenDecrypted;
+        }
+
+        //public async Task<bool> LogoutAsync(string? encryptedRefreshToken)
+        //{
+        //    if(encryptedRefreshToken == null)
+        //    {
+        //        throw new ArgumentException("- Logout failed due to an unexpected error.");
+        //    }
+
+        //    var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
+        //    var refreshTokenData = _mapper.Map<RefreshTokenData>(refreshToken);
+        //    var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshTokenData);
+
+        //    return isLogedout;
+        //}
 
         // move this to auth service
         public RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request)

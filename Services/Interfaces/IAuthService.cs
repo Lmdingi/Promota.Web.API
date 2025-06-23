@@ -15,7 +15,8 @@ namespace Services.Interfaces
         RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request);
         Task<bool> ConfirmEmailAsync(string userId, string confirmationEmailToken);
         Task<string> CreateEmailConfirmationTokenAsync(string userEmail, HttpRequest request);
-        //Task<LoginResponseDto> LoginAsync(LoginRequestDto loginDto);
+        Task<string> LoginAsync(string identifier, string password);
+        Task<string> GenerateRefreshToken(string identifier);
         //Task<bool> LogoutAsync(string? encryptedRefreshToken);
         //Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
     }

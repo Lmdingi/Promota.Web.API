@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DataAccess.Models.Entity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,6 +11,6 @@ namespace DataAccess.Interfaces
     {
         Task<bool> AddUserByIdentityUserIdAsync(string IdentityUserId);
         Task<string?> GetIdentityUserIdByUserIdAsync(string userId);
-        Task<string?> GetUserIdByIdentityUserIdAsync(string identityId);
+        Task<User?> GetUserByIdentityUserIdAsync(string identityId);
     }
 }

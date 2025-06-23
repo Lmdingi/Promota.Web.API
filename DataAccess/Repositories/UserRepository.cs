@@ -46,7 +46,7 @@ namespace DataAccess.Repositories
             return user.IdentityUserId;
         }
 
-        public async Task<string?> GetUserIdByIdentityUserIdAsync(string identityUserId)
+        public async Task<User?> GetUserByIdentityUserIdAsync(string identityUserId)
         {
             var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.IdentityUserId == identityUserId);
 
@@ -55,7 +55,7 @@ namespace DataAccess.Repositories
                 return null;
             }
 
-            return user.Id;         
+            return user;         
         }
     }
 }

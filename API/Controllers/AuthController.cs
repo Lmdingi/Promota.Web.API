@@ -1,10 +1,12 @@
 ﻿using API.Dtos;
+using API.Dtoss;
 using DataAccess.Models.Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Services.Models;
+using Services.Utils;
 using System.ComponentModel.DataAnnotations;
 using System.Web;
 
@@ -106,38 +108,41 @@ namespace API.Controllers
 
         }
 
+        [HttpPost]
+        [Route("Login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
+        {
+            try
+            {
 
+                var accessToken = await _authService.LoginAsync(loginDto.Identifier, loginDto.Password);
+                var refreshToken = await _authService.GenerateRefreshToken(loginDto.Identifier);
 
-        //[HttpPost]
-        //[Route("Login")]
-        //public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
-        //{
-        //    try
-        //    {
-
-        //        var loginResponseDto = await _authService.LoginAsync(loginDto);
-
-        //        return Ok(loginResponseDto);
-        //    }
-        //    catch (KeyNotFoundException ex)
-        //    {
-        //        _logger.LogError($"Login failed: {ex.Message}", ex);
-        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
-        //    }
-        //    catch (UnauthorizedAccessException ex)
-        //    {
-        //        _logger.LogError($"Login failed: {ex.Message}", ex);
-        //        return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError($"Login failed: {ex.Message}", ex);
-        //        return Problem(
-        //            detail: "Please contact support if the problem persists.",
-        //            statusCode: StatusCodes.Status500InternalServerError
-        //        );
-        //    }
-        //}
+                return Ok(new LoginResponseDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status401Unauthorized);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Login failed: {ex.Message}", ex);
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
+            }
+        }
 
         //[HttpPost]
         //[Route("Logout")]

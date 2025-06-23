@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Azure.Core;
 using DataAccess.Interfaces;
+using DataAccess.Models.Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -40,13 +41,6 @@ namespace Services
             var isAdded = await _userRepository.AddUserByIdentityUserIdAsync(identityUser.Id);
 
             return isAdded;
-        }
-
-        public async Task<string?> GetUserIdByIdentityIdAsync(string identityId)
-        {
-            var userId = await _userRepository.GetUserIdByIdentityUserIdAsync(identityId);
-
-            return userId;
         }
 
         public async Task<UserInfomation> GetUserInformationByUserIdAsync(string userId)
