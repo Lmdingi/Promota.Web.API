@@ -13,12 +13,8 @@ namespace DataAccess.Repositories
 {
     public class EventRepository : IEventRepository
     {
-        // props
-
-        // fields
         private readonly EventDbContext _eventDbContext;
 
-        // ctors
         public EventRepository(EventDbContext eventDbContext)
         {
             _eventDbContext = eventDbContext;
@@ -53,11 +49,19 @@ namespace DataAccess.Repositories
             return allEvents;
         }
 
-        public async Task<IEnumerable<object>> GetEventsByUserIdAsync(string userId)
+        public async Task<List<Event>> GetEventsByUserIdAsync(string userId)
         {
             var allEvents = await _eventDbContext.Events.Where(e => e.CreatorId == userId).ToListAsync(); 
 
             return allEvents;
+        }
+
+        public async Task<bool> DeleteEventByIdAsync(Event eventEntity)
+        {
+            _eventDbContext.Events.Remove(eventEntity);
+            var isDeleted = await _eventDbContext.SaveChangesAsync();
+
+            return isDeleted > 0;
         }
     }
 }

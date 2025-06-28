@@ -164,5 +164,27 @@ namespace API.Controllers
                 return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
             }
         }
+
+        [Authorize]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEventById(string id)
+        {
+            try
+            {
+                var iseDeleted = await _eventService.DeleteEventByIdAsync(id);
+
+                return Ok(iseDeleted);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Business logic error in DeleteEventById");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error in DeleteEventById");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
     }
 }

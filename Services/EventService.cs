@@ -94,5 +94,18 @@ namespace Services
 
             return events;
         }
+
+        public async Task<bool> DeleteEventByIdAsync(string id)
+        {
+            var eventEntity = await _eventRepository.GetEventByIdAsync(id);
+
+            if (eventEntity != null)
+            {
+                var isDeleted = await _eventRepository.DeleteEventByIdAsync(eventEntity);
+                return isDeleted;
+            } 
+            
+            return false;
+        }
     }
 }

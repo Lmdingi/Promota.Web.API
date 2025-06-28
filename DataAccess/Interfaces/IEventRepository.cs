@@ -13,7 +13,7 @@ namespace DataAccess.Interfaces
         Task<bool> UpdateEventAsync(Event eventEntity);
         Task<Event> GetEventByIdAsync(string id);
         Task<List<Event>> GetEventsAsync();
-        Task<IEnumerable<object>> GetEventsByUserIdAsync(string userId);
-
+        Task<List<Event>> GetEventsByUserIdAsync(string userId);
+        Task<bool> DeleteEventByIdAsync(Event eventEntity);
     }
 }
