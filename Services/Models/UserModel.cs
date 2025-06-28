@@ -6,10 +6,9 @@ using System.Threading.Tasks;
 
 namespace Services.Models
 {
-    public class UserInfomation
+    public class UserModel
     {
-        public string Id { get; set; }
-        public string IdentityUserId { get; set; }
+        public string Id { get; set; } = string.Empty;
         public string UserName { get; set; }
     }
 }

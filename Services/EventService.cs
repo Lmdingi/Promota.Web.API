@@ -3,6 +3,7 @@ using DataAccess.DbContexts;
 using DataAccess.Interfaces;
 using DataAccess.Models.Entity;
 using DataAccess.Repositories;
+using Microsoft.Extensions.Logging;
 using Services.Interfaces;
 using Services.Models;
 using System;
@@ -17,17 +18,23 @@ namespace Services
     public class EventService : IEventService
     {
         private readonly IEventRepository _eventRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
 
-        public EventService(IEventRepository eventRepository, IMapper mapper)
+        public EventService(IEventRepository eventRepository, IUserRepository userRepository, IMapper mapper)
         {
             _eventRepository = eventRepository;
+            _userRepository = userRepository;
             _mapper = mapper;
         }
 
-        public async Task<string> CreateEventAsync(EventInformation eventModel)
+        public async Task<string> CreateEventAsync(EventModel eventModel, string creatorId)
         {
             var eventEntity = _mapper.Map<Event>(eventModel);
+
+            eventEntity.CreatorId = creatorId;
+            eventEntity.Id = Guid.NewGuid().ToString();
+            eventEntity.CreatedAt = DateTime.Now;
 
             var isCreated = await _eventRepository.CreateEventAsync(eventEntity);
 
@@ -38,14 +45,50 @@ namespace Services
             return eventEntity.Id;
         }
 
-        public async Task<List<EventInformation>> GetEventsAsync()
+        public async Task<string> UpdateEventAsync(EventModel eventModel, string creatorId)
+        {
+            var eventEntity = _mapper.Map<Event>(eventModel);
+            eventEntity.Creator = await _userRepository.GetUserByUserId(creatorId);
+
+
+            var isCreated = await _eventRepository.UpdateEventAsync(eventEntity);
+
+            if (!isCreated)
+            {
+                throw new InvalidOperationException("Failed to update the event. Please try again later or contact support if the issue persists.");
+            }
+            return eventEntity.Id;
+        }
+
+        public async Task<EventModel> GetEventByIdAsync(string id)
+        {
+            var eventEntity = await _eventRepository.GetEventByIdAsync(id);
+            var eventModel = _mapper.Map<EventModel>(eventEntity);
+            return eventModel;
+        }
+
+        public async Task<List<EventModel>> GetEventsAsync()
         {
             var eventEntityList = await _eventRepository.GetEventsAsync();
 
-            List<EventInformation> events = new List<EventInformation>();
+            List<EventModel> events = new List<EventModel>();
             foreach (var eventEntity in eventEntityList)
             {
-                var eventModel = _mapper.Map<EventInformation>(eventEntity);
+                var eventModel = _mapper.Map<EventModel>(eventEntity);            
+                events.Add(eventModel);
+            }
+
+            return events;
+        }
+
+        public async Task<List<EventModel>> GetEventsByUserIdAsync(string userId)
+        {
+            var eventEntityList = await _eventRepository.GetEventsByUserIdAsync(userId);
+
+            List<EventModel> events = new List<EventModel>();
+            foreach (var eventEntity in eventEntityList)
+            {
+                var eventModel = _mapper.Map<EventModel>(eventEntity);
                 events.Add(eventModel);
             }
 

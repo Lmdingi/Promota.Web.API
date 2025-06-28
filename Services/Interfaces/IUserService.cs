@@ -11,7 +11,6 @@ namespace Services.Interfaces
     public interface IUserService
     {
         Task<bool> AddUserByEmailAsync(string email);
-
-        Task<UserInfomation> GetUserInformationByUserIdAsync(string userId);
+        Task<UserModel> GetCreatorByIdAsync(string creatorId);
     }
 }

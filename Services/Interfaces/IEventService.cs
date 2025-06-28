@@ -9,7 +9,10 @@ namespace Services.Interfaces
 {
     public interface IEventService
     {
-        Task<string> CreateEventAsync(EventInformation eventModel);
-        Task<List<EventInformation>> GetEventsAsync();
+        Task<string> CreateEventAsync(EventModel eventModel, string creatorId);
+        Task<EventModel> GetEventByIdAsync(string id);
+        Task<List<EventModel>> GetEventsAsync();
+        Task<List<EventModel>> GetEventsByUserIdAsync(string userId);
+        Task<string> UpdateEventAsync(EventModel eventModel, string creatorId);
     }
 }

@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
@@ -78,6 +79,20 @@ namespace Services
                 throw new InvalidOperationException($"- {errorMessages}");
             }
 
+            // 🆕 Add 'email_verified' claim
+            var existingClaims = await _userManager.GetClaimsAsync(identityUser);
+            var alreadyHasClaim = existingClaims.Any(c => c.Type == "email_verified");
+
+            if (!alreadyHasClaim)
+            {
+                var claimResult = await _userManager.AddClaimAsync(identityUser, new Claim("email_verified", "true"));
+                if (!claimResult.Succeeded)
+                {
+                    string errorMessages = string.Join("\n- ", claimResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to add claim:\n- {errorMessages}");
+                }
+            }
+
             return true;
         }
 
@@ -104,7 +119,8 @@ namespace Services
             }
 
             var roles = await _userManager.GetRolesAsync(identityUser);
-            var accessToken = _authRepository.GenerateJWTToken(identityUser, roles.ToList());
+            var user = await _userRepository.GetUserByIdentityIdAsync(identityUser.Id);
+            var accessToken = await _authRepository.GenerateJWTToken(identityUser, roles.ToList(), user.Id);
 
             return accessToken;
         }
@@ -120,12 +136,17 @@ namespace Services
 
             if (identityUser == null)
             {
-                throw new KeyNotFoundException("- Invalid username or email.");
+                identityUser = await _userManager.FindByIdAsync(identifier);
+            }
+
+            if (identityUser == null)
+            {
+                throw new KeyNotFoundException("- Invalid user identifier.");
             }
 
             await _authRepository.RemoveRefreshTokenByUserIdAsync(identityUser.Id);
 
-            var user = await _userRepository.GetUserByIdentityUserIdAsync(identityUser.Id);
+            var user = await _userRepository.GetUserByIdentityIdAsync(identityUser.Id);
             var refreshToken = await _authRepository.GenerateRefreshToken(user);
 
             var refreshTokenDecrypted = AesEncryptionHelper.Encrypt(refreshToken);
@@ -140,61 +161,36 @@ namespace Services
                 throw new ArgumentException("- Logout failed due to an unexpected error.");
             }
 
-            var RefreshTokenInformaition = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
-            var refreshToken = _mapper.Map<RefreshToken>(RefreshTokenInformaition);
+            var refreshTokenModel = AesEncryptionHelper.Decrypt<RefreshTokenModel>(encryptedRefreshToken);
+            var refreshToken = _mapper.Map<RefreshToken>(refreshTokenModel);
             var isLogedout = await _authRepository.RemoveRefreshTokenAsync(refreshToken);
 
             return isLogedout;
         }
 
         // move this to auth service
-        public RefreshTokenInformaition? GetRefreshtokenFromRequest(HttpRequest request)
+        public RefreshTokenModel? GetRefreshtokenFromRequest(HttpRequest request)
         {
             var encryptedRefreshToken = request.Cookies["refreshtoken"];
 
-            var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenInformaition>(encryptedRefreshToken);
+            var refreshToken = AesEncryptionHelper.Decrypt<RefreshTokenModel>(encryptedRefreshToken);
 
             return refreshToken;
         }
 
-        //public async Task<LoginResponseDto> RefreshTokenAsync(string refreshToken)
-        //{
-        //    try
-        //    {
-        //        var loginResponseDto = new LoginResponseDto();               
+        public async Task<string> RefreshJwtTokenAsync(RefreshTokenModel refreshTokenModel)
+        {
+            if (refreshTokenModel == null)
+            {
+                throw new ArgumentException("- refresh token failed due to an unexpected error.");
+            }
 
-        //        if (refreshToken != null)
-        //        {
-        //            var isValid = await _tokenRepository.IsRefreshTokenValid(refreshToken);
+            var identityUser = await _userManager.FindByIdAsync(refreshTokenModel.IdentityUserId);
+            var roles = await _userManager.GetRolesAsync(identityUser);
+            var user = await _userRepository.GetUserByIdentityIdAsync(identityUser.Id);
+            var accessToken = await _authRepository.GenerateJWTToken(identityUser, roles.ToList(), user.Id);
 
-        //            if (isValid)
-        //            {
-        //                loginResponseDto.IsValidToken = true;
-
-        //                var user = await _tokenRepository.FindUserByToken(refreshToken);
-
-        //                if (user != null)
-        //                {
-        //                    var roles = await _userManager.GetRolesAsync(user);
-
-        //                    var tokenDomain = await _tokenRepository.CreateJWTToken(user, roles.ToList());
-        //                    tokenDomain.RefreshToken!.Email = user.Email!;
-
-        //                    //await _tokenRepository.DisableUserTokenByEmail(user.Email!);
-        //                    //_tokenRepository.InsertRefreshToken(tokenDomain.RefreshToken);
-
-        //                    loginResponseDto.AccessToken = tokenDomain.AccessToken;
-        //                    loginResponseDto.RefreshToken = tokenDomain.RefreshToken.Token;
-        //                }                            
-        //            }
-        //        }
-
-        //        return loginResponseDto;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new Exception(ex.Message);
-        //    }
-        //}
+            return accessToken;
+        }
     }
 }

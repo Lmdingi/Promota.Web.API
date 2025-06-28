@@ -43,25 +43,44 @@ namespace Services
             return isAdded;
         }
 
-        public async Task<UserInfomation> GetUserInformationByUserIdAsync(string userId)
+        public async Task<UserModel> GetCreatorByIdAsync(string creatorId)
         {
-            var identityUserId = await _userRepository.GetIdentityUserIdByUserIdAsync(userId);
+            var creator = new UserModel();         
 
-            if (string.IsNullOrWhiteSpace(identityUserId))
+            var identityuserId = await _userRepository.GetIdentityUserIdByUserId(creatorId);
+            var identityuser = await _userManager.FindByIdAsync(identityuserId);
+
+            if(identityuser == null)
             {
-                throw new InvalidOperationException("User not found");
+                return creator;
             }
 
-            var identityUser = await _userManager.FindByIdAsync(identityUserId);
+            creator = _mapper.Map<UserModel>(identityuser);
+            creator.Id = creatorId;
 
-            if (identityUser == null)
-            {
-                throw new InvalidOperationException("User not found");
-            }
-
-            var user = _mapper.Map<UserInfomation>(identityUser);
-
-            return user;
+            return creator;
         }
+
+        //public async Task<UserModel> GetUserByEventIdAsync(string eventId)
+        //{
+        //    // get infor from identity user
+        //    var identityUserId = await _userRepository.GetCreatorIdByEventIdAsync(eventId);
+
+        //    if (string.IsNullOrWhiteSpace(identityUserId))
+        //    {
+        //        throw new InvalidOperationException("User not found");
+        //    }
+
+        //    var identityUser = await _userManager.FindByIdAsync(identityUserId);
+
+        //    if (identityUser == null)
+        //    {
+        //        throw new InvalidOperationException("User not found");
+        //    }
+
+        //    var user = _mapper.Map<UserModel>(identityUser);
+
+        //    return user;
+        //}
     }
 }

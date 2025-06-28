@@ -10,7 +10,9 @@ namespace DataAccess.Interfaces
     public interface IUserRepository
     {
         Task<bool> AddUserByIdentityUserIdAsync(string IdentityUserId);
-        Task<string?> GetIdentityUserIdByUserIdAsync(string userId);
-        Task<User?> GetUserByIdentityUserIdAsync(string identityId);
+        //Task<string> GetCreatorIdByEventIdAsync(string eventId);
+        Task<string> GetIdentityUserIdByUserId(string userId);
+        Task<User?> GetUserByIdentityIdAsync(string identityId);
+        Task<User?> GetUserByUserId(string creatorId);
     }
 }

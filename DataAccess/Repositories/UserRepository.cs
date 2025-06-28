@@ -20,6 +20,18 @@ namespace DataAccess.Repositories
             _eventDbContext = eventDbContext;
         }
 
+        public async Task<User?> GetUserByUserId(string creatorId)
+        {
+            var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.Id == creatorId);
+
+            if (user == null)
+            {
+                return null;
+            }
+
+            return user;
+        }
+
         public async Task<bool> AddUserByIdentityUserIdAsync(string IdentityUserId)
         {
             var user = new User()
@@ -34,19 +46,32 @@ namespace DataAccess.Repositories
             return added > 0;
         }
 
-        public async Task<string?> GetIdentityUserIdByUserIdAsync(string userId)
-        {
-            var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        //public async Task<string> GetCreatorIdByEventIdAsync(string eventId)
+        //{
+        //    var eventEnity = await _eventDbContext.Events.FirstOrDefaultAsync(e => e.Id == eventId);
 
-            if (user == null)
+        //    if (eventEnity == null)
+        //    {
+        //        return string.Empty;
+        //    }
+
+        //    return eventEnity.CreatorId;
+        //}
+
+        public async Task<string> GetIdentityUserIdByUserId(string userId)
+        {
+
+            var identityUser = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (identityUser == null)
             {
-                return null;
+                return string.Empty;
             }
 
-            return user.IdentityUserId;
+            return identityUser.IdentityUserId;
         }
 
-        public async Task<User?> GetUserByIdentityUserIdAsync(string identityUserId)
+        public async Task<User?> GetUserByIdentityIdAsync(string identityUserId)
         {
             var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.IdentityUserId == identityUserId);
 
@@ -57,5 +82,6 @@ namespace DataAccess.Repositories
 
             return user;         
         }
+
     }
 }

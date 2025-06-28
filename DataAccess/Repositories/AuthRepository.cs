@@ -33,12 +33,13 @@ namespace DataAccess.Repositories
         }
 
         // methods
-        public string GenerateJWTToken(IdentityUser user, List<string> roles)
+        public async Task<string> GenerateJWTToken(IdentityUser identityUser, List<string> roles, string userId)
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Email, user.Email!),
-                new Claim(ClaimTypes.Name, user.UserName!)
+                new Claim(ClaimTypes.NameIdentifier, userId),
+                new Claim(ClaimTypes.Email, identityUser.Email!),
+                new Claim(ClaimTypes.Name, identityUser.UserName!),
             };
 
             foreach (var role in roles)
@@ -46,13 +47,31 @@ namespace DataAccess.Repositories
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
 
+            // Load claims from the user (including email_verified)
+            var userClaims = await _userManager.GetClaimsAsync(identityUser);
+            var emailVerifiedClaim = userClaims.FirstOrDefault(c => c.Type == "email_verified");
+
+            if (emailVerifiedClaim != null)
+            {
+                claims.Add(emailVerifiedClaim); // Add email_verified to the JWT
+            }
+
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Audience"], claims, expires: DateTime.Now.AddMinutes(15), signingCredentials: credentials);
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.Now.AddMinutes(15),
+                signingCredentials: credentials
+            );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+
+
 
         public async Task<RefreshToken> GenerateRefreshToken(User user)
         {

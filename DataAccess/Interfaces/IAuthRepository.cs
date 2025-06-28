@@ -10,7 +10,7 @@ namespace DataAccess.Interfaces
 {
     public interface IAuthRepository
     {
-        string GenerateJWTToken(IdentityUser user, List<string> roles);
+        Task<string> GenerateJWTToken(IdentityUser identityUser, List<string> roles, string userId);
         Task<RefreshToken> GenerateRefreshToken(User user);
         Task<bool> RemoveRefreshTokenByUserIdAsync(string userId);
         Task<bool> RemoveRefreshTokenAsync(RefreshToken refreshToken);

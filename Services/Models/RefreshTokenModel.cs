@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Services.Models
 {
-    public class RefreshTokenInformaition
+    public class RefreshTokenModel
     {
         public string Id { get; set; }
         public DateTime CreatedAt { get; set; }

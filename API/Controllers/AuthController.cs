@@ -157,12 +157,12 @@ namespace API.Controllers
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError($"Email Confirmation Failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Logout logic error in Logout");
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Logout failed: {ex.Message}", ex);
+                _logger.LogError(ex, "Logout logic error in Logout");
                 return Problem(
                     detail: "Please contact support if the problem persists.",
                     statusCode: StatusCodes.Status500InternalServerError
@@ -170,33 +170,44 @@ namespace API.Controllers
             }
         }
 
-        //[HttpPost]
-        //[Route("Refresh")]
-        //public async Task<IActionResult> RefreshToken()
-        //{
-        //    try
-        //    {
-        //        var refreshToken = Request.Cookies["refreshtoken"];
+        [HttpPost]
+        [Route("Refresh")]
+        public async Task<IActionResult> RefreshToken()
+        {
+            try
+            {
+                var refreshToken = Request.Cookies["refreshtoken"];
+
+                var refreshTokenModel = AesEncryptionHelper.Decrypt<RefreshTokenModel>(refreshToken);
+
+                if (refreshTokenModel.ExpiresAt < DateTime.Now)
+                {
+                    refreshToken = await _authService.GenerateRefreshToken(refreshTokenModel.IdentityUserId);
+                }
+
+                var accessToken = await _authService.RefreshJwtTokenAsync(refreshTokenModel);
 
 
-        //        if (string.IsNullOrWhiteSpace(refreshToken))
-        //        {
-        //            return BadRequest();
-        //        }
-
-        //        var loginResponseDto = await _authService.RefreshTokenAsync(refreshToken);
-
-        //        if (!loginResponseDto.IsValidToken)
-        //        {
-        //            return BadRequest("Token is not valid!");
-        //        }
-
-        //        return Ok(loginResponseDto);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex);
-        //    }
-        //}
+                return Ok(new LoginResponseDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Refresh logic error in Refresh");
+                _logger.LogError($"Refresh Failed: {ex.Message}", ex);
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Refresh logic error in Refresh");
+                return Problem(
+                    detail: "Please contact support if the problem persists.",
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Services.Models;
@@ -25,7 +26,7 @@ namespace API.Controllers
 
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult> CreateEvent([FromBody] EventInformation eventModel)
+        public async Task<IActionResult> CreateEvent([FromBody] EventModel eventModel)
         {
             try
             {
@@ -35,8 +36,7 @@ namespace API.Controllers
                     return Problem("User not found or token is invalid.", statusCode: StatusCodes.Status401Unauthorized);
                 }
 
-                eventModel.Creator.Id = refreshToken.UserId;
-                var eventId = await _eventService.CreateEventAsync(eventModel);
+                var eventId = await _eventService.CreateEventAsync(eventModel, refreshToken.UserId);
 
                 return Ok(eventId);
             }
@@ -57,6 +57,39 @@ namespace API.Controllers
             }
         }
 
+        [Authorize]
+        [HttpPut]
+        public async Task<IActionResult> UpdateEvent([FromBody] EventModel eventModel)
+        {
+            try
+            {
+                var refreshToken = _authService.GetRefreshtokenFromRequest(Request);
+                if (refreshToken == null)
+                {
+                    return Problem("User not found or token is invalid.", statusCode: StatusCodes.Status401Unauthorized);
+                }
+
+                var eventId = await _eventService.UpdateEventAsync(eventModel, refreshToken.UserId);
+
+                return Ok(eventId);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Business logic error in UpdateEvent");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid input in UpdateEvent");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error in UpdateEvent");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetEvents()
         {
@@ -66,8 +99,7 @@ namespace API.Controllers
 
                 foreach (var eventModel in events)
                 {
-                    //var creator = await _userService.GetUserInformationByUserIdAsync(eventModel.CreatorId);
-                    //eventModel.Creator = creator;
+                    eventModel.Creator = await _userService.GetCreatorByIdAsync(eventModel.Creator.Id);        
                 }
 
                 return Ok(events);
@@ -84,7 +116,53 @@ namespace API.Controllers
             }
         }
 
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetEventsByUserId(string userId)
+        {
+            try
+            {
+                var events = await _eventService.GetEventsByUserIdAsync(userId);
+
+                foreach (var eventModel in events)
+                {
+                    eventModel.Creator = await _userService.GetCreatorByIdAsync(eventModel.Creator.Id);
+                }
+
+                return Ok(events);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Business logic error in GetEventsByUserId");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error in GetEventsByUserId");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
+
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetEventById(string id)
+        {
+            try
+            {
+                var eventModel = await _eventService.GetEventByIdAsync(id);
+                eventModel.Creator = await _userService.GetCreatorByIdAsync(eventModel.Creator.Id);    
+
+                return Ok(eventModel);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Business logic error in GetEventById");
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error in GetEventById");
+                return Problem("An unexpected error occurred. Please contact support.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
     }
 }
-
-

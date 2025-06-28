@@ -14,12 +14,13 @@ namespace Services.Mappings
     {
         public AutoMapperProfiles()
         {
-            CreateMap<EventInformation, Event>().ReverseMap();
-            CreateMap<RefreshTokenInformaition, RefreshToken>().ReverseMap();
-            CreateMap<UserInfomation, IdentityUser>()
+            CreateMap<EventModel, Event>().ReverseMap();
+            CreateMap<RefreshTokenModel, RefreshToken>().ReverseMap();
+            CreateMap<UserModel, IdentityUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
-            CreateMap<IdentityUser, UserInfomation>()
+            CreateMap<IdentityUser, UserModel>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
+            CreateMap<UserModel, User>().ReverseMap();
         }
     }
 }
