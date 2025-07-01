@@ -10,6 +10,10 @@ namespace Services.Interfaces
 {
     public interface IEmailService
     {
-        Task SendEmailAsync(Email email);
+        Task<bool> CreateEmailTemplateAsync(EmailModel emailModel);
+        Task<EmailModel> GenerateWelcomeEmail(string to, string confirmationUrl);
+        Task<List<EmailModel>> GetEmailTemplateAsync();
+        Task<EmailModel> GetEmailTemplateByIdAsync(string id);
+        Task SendEmailAsync(EmailModel email);
     }
 }

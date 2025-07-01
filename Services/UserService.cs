@@ -29,6 +29,24 @@ namespace Services
             _mapper = mapper;
         }
 
+        public async Task<bool> AddUserAsync(UserModel userModel, string email)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(email);           
+
+            if (identityUser == null)
+            {
+                throw new InvalidOperationException("User not found");
+            }
+            
+
+            var userEntity = _mapper.Map<User>(userModel);
+            userEntity.IdentityUserId = identityUser.Id;
+
+            var isAdded = await _userRepository.AddUserAsync(userEntity);
+
+            return isAdded;
+        }
+
         public async Task<bool> AddUserByEmailAsync(string email)
         {
             var identityUser = await _userManager.FindByEmailAsync(email);

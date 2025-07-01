@@ -21,6 +21,7 @@ namespace Services.Mappings
             CreateMap<IdentityUser, UserModel>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
             CreateMap<UserModel, User>().ReverseMap();
+            CreateMap<EmailModel, EmailTemplate>().ReverseMap();
         }
     }
 }

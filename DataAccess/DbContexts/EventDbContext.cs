@@ -13,6 +13,7 @@ namespace DataAccess.DbContexts
     {
         public DbSet<User> Users { get; set; }
         public DbSet<Event> Events { get; set; }
+        public DbSet<EmailTemplate> EmailTemplates { get; set; }
 
         public EventDbContext(DbContextOptions<EventDbContext> options) : base(options)
         {

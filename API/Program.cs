@@ -76,6 +76,8 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
 #region repos
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IEmailRepository, EmailRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 #endregion
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SMTP"));
@@ -87,8 +89,8 @@ builder.Services.AddDataProtection()
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>(); 
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IEmailService, EmailService>(); 
+builder.Services.AddScoped<IEmailService, EmailService>();
+
 #endregion
 
 builder.Services.AddAutoMapper(typeof(AutoMapperProfiles));

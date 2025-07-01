@@ -4,12 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Services.Models
+namespace DataAccess.Models.Entity
 {
-    public class Email
+    public class EmailTemplate
     {
-        public string From { get; set; } = string.Empty;
-        public string To { get; set; } = string.Empty;
+        public string Id { get; set; }
+        public string? From { get; set; }
+        public string? To { get; set; }
         public string? Subject { get; set; }
         public string? Body { get; set; }
     }

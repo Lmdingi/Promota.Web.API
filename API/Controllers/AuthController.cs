@@ -4,6 +4,7 @@ using DataAccess.Models.Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Services;
 using Services.Interfaces;
 using Services.Models;
 using Services.Utils;
@@ -45,22 +46,23 @@ namespace API.Controllers
                 await _authService.RegisterAsync(identityUser, registerDto.Password);
 
                 // add event_db reference
+                var user = new UserModel
+                {
+                    FirstName = registerDto.FirstName,
+                    LastName = registerDto.LastName,
+                    AcceptTerms = registerDto.AcceptTerms,
+                };
 
-                bool isAdded = await _userService.AddUserByEmailAsync(registerDto.Email);
+                bool isAdded = await _userService.AddUserAsync(user, registerDto.Email);
 
                 // email confirmation
                 var confirmationUrl = await _authService.CreateEmailConfirmationTokenAsync(registerDto.Email, Request);
 
-                var email = new Email
-                {
-                    To = registerDto.Email,
-                    Subject = "Confirm your email",
-                    Body = $"Please confirm your account by clicking this link: <a href=\"{confirmationUrl}\">link</a>"
-                };
+                var email = await _emailService.GenerateWelcomeEmail(registerDto.Email ,confirmationUrl);
 
                 await _emailService.SendEmailAsync(email);
 
-                return Ok(confirmationUrl);
+                return Ok(true);
              
             }
             catch (InvalidOperationException ex)
@@ -90,7 +92,8 @@ namespace API.Controllers
                     return Problem(detail: "Email Confirmation Failed", statusCode: StatusCodes.Status400BadRequest);
                 }
 
-                return Ok("Email confirmed successfully.");
+                // Redirect to the frontend success page
+                return Redirect("https://localhost:7193/email-confirmation");
             }
             catch (InvalidOperationException ex)
             {

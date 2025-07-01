@@ -83,5 +83,14 @@ namespace DataAccess.Repositories
             return user;         
         }
 
+        public async Task<bool> AddUserAsync(User user)
+        {
+            user.Id = Guid.NewGuid().ToString();
+
+            _eventDbContext.Users.Add(user);
+            var added = await _eventDbContext.SaveChangesAsync();
+
+            return added > 0;
+        }
     }
 }
