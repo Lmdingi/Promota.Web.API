@@ -19,11 +19,23 @@ namespace DataAccess.Models.Entity
         public string TimeZone { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public bool IsRomote { get; set; }
-        public string? RemoteLink { get; set; }
-        public string? PhysicalLocation { get; set; }
         public decimal Price { get; set; }
         public string? Currency { get; set; }
         public string? TicketLink { get; set; }
+
+        public string Category { get; set; }
+        public List<string> Keywords { get; set; }
+
+        public bool AllowComments { get; set; }
+        public bool AllowChats { get; set; }
+        public string? DescriptionHtml { get; set; }
+
+        // NEW Foreign Key & Navigation Props
+        public int? LocationId { get; set; }
+        public EventLocation? Location { get; set; }
+
+        public int? MediaId { get; set; }
+        public Media? Media { get; set; }
     }
+
 }

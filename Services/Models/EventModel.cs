@@ -25,5 +25,31 @@ namespace Services.Models
         public decimal Price { get; set; }
         public string? Currency { get; set; }
         public string? TicketLink { get; set; }
+
+
+
+        // Basic information
+
+        [Required]
+        public string Category { get; set; } = string.Empty;
+        public List<string> Keywords { get; set; } = [];
+
+        //Event Date and Time
+
+        // Location Mode Selection
+        public EventLocationModel? Location { get; set; }
+
+        // Pricing Section
+
+        // Permissions
+        public bool AllowComments { get; set; } = true;
+        public bool AllowChats { get; set; } = true;
+
+        // Description
+        [Display(Name = "Description")]
+        public string? DescriptionHtml { get; set; }
+
+        // Media
+        public MediaModel? Media { get; set; }
     }
 }

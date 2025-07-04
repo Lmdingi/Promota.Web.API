@@ -16,12 +16,16 @@ namespace Services.Mappings
         {
             CreateMap<EventModel, Event>().ReverseMap();
             CreateMap<RefreshTokenModel, RefreshToken>().ReverseMap();
+            CreateMap<UserModel, User>().ReverseMap();
+            CreateMap<EmailModel, EmailTemplate>().ReverseMap();
+            CreateMap<MediaModel, Media>().ReverseMap();
+            CreateMap<EventLocationModel, EventLocation>().ReverseMap();
+
             CreateMap<UserModel, IdentityUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
             CreateMap<IdentityUser, UserModel>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
-            CreateMap<UserModel, User>().ReverseMap();
-            CreateMap<EmailModel, EmailTemplate>().ReverseMap();
+
         }
     }
 }

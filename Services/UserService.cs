@@ -36,8 +36,7 @@ namespace Services
             if (identityUser == null)
             {
                 throw new InvalidOperationException("User not found");
-            }
-            
+            }            
 
             var userEntity = _mapper.Map<User>(userModel);
             userEntity.IdentityUserId = identityUser.Id;

@@ -32,6 +32,7 @@ namespace Services
         {
             var eventEntity = _mapper.Map<Event>(eventModel);
 
+
             eventEntity.CreatorId = creatorId;
             eventEntity.Id = Guid.NewGuid().ToString();
             eventEntity.CreatedAt = DateTime.Now;
