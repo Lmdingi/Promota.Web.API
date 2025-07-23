@@ -15,5 +15,6 @@ namespace DataAccess.Interfaces
         Task<string> GetIdentityUserIdByUserId(string userId);
         Task<User?> GetUserByIdentityIdAsync(string identityId);
         Task<User?> GetUserByUserId(string creatorId);
+        Task<bool> UpdateUserProfileAsync(User profile);
     }
 }

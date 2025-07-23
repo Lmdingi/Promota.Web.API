@@ -14,5 +14,14 @@ namespace DataAccess.Models.Entity
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public bool AcceptTerms { get; set; }
+        public string? Bio { get; set; }
+
+        // Foreign key for location
+        public string? LocationId { get; set; }
+        public Location? Location { get; set; }
+
+        // Foreign key for media
+        public string? MediaId { get; set; }
+        public Media? Media { get; set; }
     }
 }

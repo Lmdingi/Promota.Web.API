@@ -15,5 +15,6 @@ namespace DataAccess.Interfaces
         Task<List<Event>> GetEventsAsync();
         Task<List<Event>> GetEventsByUserIdAsync(string userId);
         Task<bool> DeleteEventByIdAsync(Event eventEntity);
+        Task<int> GetUserEventsCountAsync(string userId);
     }
 }

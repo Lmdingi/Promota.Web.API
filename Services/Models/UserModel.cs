@@ -10,9 +10,22 @@ namespace Services.Models
     public class UserModel
     {
         public string Id { get; set; } = string.Empty;
-        public string UserName { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; } 
+        public string? UserName { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; } 
         public bool AcceptTerms { get; set; }
+
+
+        public string? Email { get; set; }
+        public bool IsAuthenticated { get; set; }
+
+
+        public string? FullName => $"{FirstName} {LastName}".Trim();
+        public string? Bio { get; set; }
+        public LocationModel? Location { get; set; }
+        public MediaModel? Media { get; set; }
+        public int EventsPromotions { get; set; }
+        public int Followers { get; set; }
+        public int Stars { get; set; }
     }
 }

@@ -35,7 +35,8 @@ namespace Services
         }
 
         public async Task RegisterAsync(IdentityUser identityUser, string password)
-        {            
+        {
+            identityUser.UserName.Trim();
             var identityResult = await _userManager.CreateAsync(identityUser, password);
             if (!identityResult.Succeeded)
             {

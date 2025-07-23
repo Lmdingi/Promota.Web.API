@@ -19,7 +19,7 @@ namespace Services.Mappings
             CreateMap<UserModel, User>().ReverseMap();
             CreateMap<EmailModel, EmailTemplate>().ReverseMap();
             CreateMap<MediaModel, Media>().ReverseMap();
-            CreateMap<EventLocationModel, EventLocation>().ReverseMap();
+            CreateMap<LocationModel, Location>().ReverseMap();
 
             CreateMap<UserModel, IdentityUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());

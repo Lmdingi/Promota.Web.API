@@ -14,5 +14,7 @@ namespace Services.Interfaces
         Task<bool> AddUserAsync(UserModel userModel, string email);
         Task<bool> AddUserByEmailAsync(string email);
         Task<UserModel> GetCreatorByIdAsync(string creatorId);
+        Task<UserModel> GetUserProfileByUserIdAsync(string userId);
+        Task<bool> UpdateUserProfileAsync(UserModel userModel);
     }
 }

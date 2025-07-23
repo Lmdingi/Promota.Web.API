@@ -21,7 +21,6 @@ namespace Services.Models
         public DateTime? EndDate { get; set; }
         public bool IsRomote { get; set; }
         public string? RemoteLink { get; set; }
-        public string? PhysicalLocation { get; set; }
         public decimal Price { get; set; }
         public string? Currency { get; set; }
         public string? TicketLink { get; set; }
@@ -37,7 +36,7 @@ namespace Services.Models
         //Event Date and Time
 
         // Location Mode Selection
-        public EventLocationModel? Location { get; set; }
+        public LocationModel? Location { get; set; }
 
         // Pricing Section
 

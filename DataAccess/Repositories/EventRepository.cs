@@ -21,7 +21,8 @@ namespace DataAccess.Repositories
         }
 
         public async Task<bool> CreateEventAsync(Event eventEntity)
-        {            
+        {
+            eventEntity.CreatedAt = DateTime.Now;
             _eventDbContext.Events.Add(eventEntity);
             var added = await _eventDbContext.SaveChangesAsync();
 
@@ -45,8 +46,12 @@ namespace DataAccess.Repositories
 
         public async Task<List<Event>> GetEventsAsync()
         {
-            var allEvents = await _eventDbContext.Events.ToListAsync();
-            return allEvents;
+            var allEvents = await _eventDbContext.Events
+                    .Include(e => e.Location)
+                    .Include(e => e.Media)
+                    .Include(e => e.Creator)
+                    .ToListAsync(); 
+                return allEvents;       
         }
 
         public async Task<List<Event>> GetEventsByUserIdAsync(string userId)
@@ -62,6 +67,11 @@ namespace DataAccess.Repositories
             var isDeleted = await _eventDbContext.SaveChangesAsync();
 
             return isDeleted > 0;
+        }
+
+        public async Task<int> GetUserEventsCountAsync(string userId)
+        {
+            return await _eventDbContext.Events.CountAsync(e => e.CreatorId == userId);
         }
     }
 }

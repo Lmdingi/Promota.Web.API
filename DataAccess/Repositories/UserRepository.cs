@@ -22,7 +22,10 @@ namespace DataAccess.Repositories
 
         public async Task<User?> GetUserByUserId(string creatorId)
         {
-            var user = await _eventDbContext.Users.FirstOrDefaultAsync(u => u.Id == creatorId);
+            var user = await _eventDbContext.Users
+                .Include(u => u.Media)
+                .Include(u => u.Location)
+                .FirstOrDefaultAsync(u => u.Id == creatorId);
 
             if (user == null)
             {
@@ -91,6 +94,14 @@ namespace DataAccess.Repositories
             var added = await _eventDbContext.SaveChangesAsync();
 
             return added > 0;
+        }
+
+        async Task<bool> IUserRepository.UpdateUserProfileAsync(User profile)
+        {
+            _eventDbContext.Users.Update(profile);
+            var updated = await _eventDbContext.SaveChangesAsync();
+
+            return updated > 0;
         }
     }
 }

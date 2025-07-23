@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Services
 {
@@ -20,12 +21,14 @@ namespace Services
     {
         private readonly IUserRepository _userRepository;
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly IEventRepository _eventRepository;
         private readonly IMapper _mapper;
 
-        public UserService(IUserRepository userRepository, UserManager<IdentityUser> userManager, IMapper mapper)
+        public UserService(IUserRepository userRepository, UserManager<IdentityUser> userManager, IEventRepository eventRepository, IMapper mapper)
         {
             _userRepository = userRepository;
             _userManager = userManager;
+            _eventRepository = eventRepository;
             _mapper = mapper;
         }
 
@@ -40,6 +43,20 @@ namespace Services
 
             var userEntity = _mapper.Map<User>(userModel);
             userEntity.IdentityUserId = identityUser.Id;
+
+            var mediaId = Guid.NewGuid().ToString();
+            var locationId = Guid.NewGuid().ToString();
+
+            userEntity.Media = new();
+            userEntity.Media.Id = mediaId;
+            userEntity.MediaId = mediaId;
+
+            userEntity.Location = new();
+            userEntity.LocationId = locationId;
+            userEntity.Location.Id = locationId;
+
+            userEntity.FirstName = FixStringCase(userEntity.FirstName);
+            userEntity.LastName = FixStringCase(userEntity.LastName);
 
             var isAdded = await _userRepository.AddUserAsync(userEntity);
 
@@ -78,6 +95,59 @@ namespace Services
             return creator;
         }
 
+        public async Task<UserModel> GetUserProfileByUserIdAsync(string userId)
+        {
+            var user = await _userRepository.GetUserByUserId(userId);
+
+
+            var identityUser = await _userManager.FindByIdAsync(user.IdentityUserId);
+
+            if (identityUser == null)
+            {
+                throw new InvalidOperationException("User not found");
+            }
+
+            var profile = _mapper.Map<UserModel>(user);
+            profile.UserName = identityUser.UserName;
+            profile.Email = identityUser.Email;
+            profile.EventsPromotions = await _eventRepository.GetUserEventsCountAsync(userId);
+
+
+            return profile;
+        }
+
+        public async Task<bool> UpdateUserProfileAsync(UserModel userModel)
+        {
+            var profile = await _userRepository.GetUserByUserId(userModel.Id);
+            var identityUser = await _userManager.FindByIdAsync(profile.IdentityUserId);
+
+            identityUser.UserName = userModel.UserName;
+
+            var result = await _userManager.UpdateAsync(identityUser);
+
+            var media = _mapper.Map<Media>(userModel.Media);
+            var location = _mapper.Map<Location>(userModel.Location);
+
+            profile.Media.ProfilePicUrl = media.ProfilePicUrl;
+
+            profile.Location.Address = location.Address;
+            profile.Location.City = location.City;
+            profile.Location.Province = location.Province;
+            profile.Location.Country = location.Country;
+
+            //profile.Media.Id = profile.MediaId;
+            //profile.Location.Id = profile.LocationId;
+
+            //profile.IdentityUserId = identityUser.Id;
+
+            profile.FirstName = FixStringCase(userModel.FirstName);
+            profile.LastName = FixStringCase(userModel.LastName);            
+
+            var updated = await _userRepository.UpdateUserProfileAsync(profile);
+
+            return updated;
+        }
+
         //public async Task<UserModel> GetUserByEventIdAsync(string eventId)
         //{
         //    // get infor from identity user
@@ -99,5 +169,15 @@ namespace Services
 
         //    return user;
         //}
+
+
+        private static string FixStringCase(string value)
+        {
+
+            string trimmed = value.Trim();
+            string result = char.ToUpper(trimmed[0]) + trimmed.Substring(1).ToLower();
+
+            return result.Trim();
+        }
     }
 }

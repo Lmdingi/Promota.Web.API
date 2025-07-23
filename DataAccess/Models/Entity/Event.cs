@@ -31,10 +31,10 @@ namespace DataAccess.Models.Entity
         public string? DescriptionHtml { get; set; }
 
         // NEW Foreign Key & Navigation Props
-        public int? LocationId { get; set; }
-        public EventLocation? Location { get; set; }
+        public string? LocationId { get; set; }
+        public Location? Location { get; set; }
 
-        public int? MediaId { get; set; }
+        public string? MediaId { get; set; }
         public Media? Media { get; set; }
     }
 

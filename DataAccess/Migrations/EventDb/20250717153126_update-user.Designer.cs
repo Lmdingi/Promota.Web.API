@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataAccess.Migrations.EventDb
 {
     [DbContext(typeof(EventDbContext))]
-    [Migration("20250704145314_add-media-and-location")]
-    partial class addmediaandlocation
+    [Migration("20250717153126_update-user")]
+    partial class updateuser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -82,11 +82,11 @@ namespace DataAccess.Migrations.EventDb
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LocationId")
-                        .HasColumnType("int");
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<int?>("MediaId")
-                        .HasColumnType("int");
+                    b.Property<string>("MediaId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -116,13 +116,10 @@ namespace DataAccess.Migrations.EventDb
                     b.ToTable("Events");
                 });
 
-            modelBuilder.Entity("DataAccess.Models.Entity.EventLocation", b =>
+            modelBuilder.Entity("DataAccess.Models.Entity.Location", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Address")
                         .HasColumnType("nvarchar(max)");
@@ -150,21 +147,21 @@ namespace DataAccess.Migrations.EventDb
 
                     b.HasKey("Id");
 
-                    b.ToTable("EventLocations");
+                    b.ToTable("Locations");
                 });
 
             modelBuilder.Entity("DataAccess.Models.Entity.Media", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CoverImageBase64")
+                    b.Property<string>("BannerUrl")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ThumbnailImageBase64")
+                    b.Property<string>("ProfilePicUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ThumbnailUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -180,6 +177,9 @@ namespace DataAccess.Migrations.EventDb
                     b.Property<bool>("AcceptTerms")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Bio")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FirstName")
                         .HasColumnType("nvarchar(max)");
 
@@ -190,7 +190,17 @@ namespace DataAccess.Migrations.EventDb
                     b.Property<string>("LastName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("MediaId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("MediaId");
 
                     b.ToTable("Users");
                 });
@@ -200,10 +210,10 @@ namespace DataAccess.Migrations.EventDb
                     b.HasOne("DataAccess.Models.Entity.User", "Creator")
                         .WithMany()
                         .HasForeignKey("CreatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DataAccess.Models.Entity.EventLocation", "Location")
+                    b.HasOne("DataAccess.Models.Entity.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -214,6 +224,23 @@ namespace DataAccess.Migrations.EventDb
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Creator");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Media");
+                });
+
+            modelBuilder.Entity("DataAccess.Models.Entity.User", b =>
+                {
+                    b.HasOne("DataAccess.Models.Entity.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("DataAccess.Models.Entity.Media", "Media")
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Location");
 

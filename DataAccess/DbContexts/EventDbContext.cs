@@ -15,7 +15,7 @@ namespace DataAccess.DbContexts
         public DbSet<User> Users { get; set; }
         public DbSet<Event> Events { get; set; }
         public DbSet<EmailTemplate> EmailTemplates { get; set; }
-        public DbSet<EventLocation> EventLocations { get; set; }
+        public DbSet<Location> Locations { get; set; }
         public DbSet<Media> Media { get; set; }
 
         public EventDbContext(DbContextOptions<EventDbContext> options) : base(options)
@@ -31,8 +31,10 @@ namespace DataAccess.DbContexts
             modelBuilder.Entity<Event>()
                 .Property(e => e.Keywords)
                 .HasConversion(
-                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                    v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null)
+                    v => JsonSerializer.Serialize(v ?? new List<string>(), (JsonSerializerOptions?)null),
+                    v => string.IsNullOrWhiteSpace(v)
+                        ? new List<string>()
+                        : JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null)
                 );
 
             // Relationships
@@ -47,7 +49,27 @@ namespace DataAccess.DbContexts
                 .WithMany()
                 .HasForeignKey(e => e.MediaId)
                 .OnDelete(DeleteBehavior.SetNull);
-        }
 
+            modelBuilder.Entity<Event>()
+                .HasOne(e => e.Creator)
+                .WithMany()
+                .HasForeignKey(e => e.CreatorId)
+                .OnDelete(DeleteBehavior.Restrict); // or SetNull, depending on what you want
+
+
+            // User - Location
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Location)
+                .WithMany()
+                .HasForeignKey(u => u.LocationId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // User - Media
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Media)
+                .WithMany()
+                .HasForeignKey(u => u.MediaId)
+                .OnDelete(DeleteBehavior.SetNull);
+        }
     }
 }
